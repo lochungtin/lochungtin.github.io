@@ -15,23 +15,31 @@
 
 \setlist[itemize]{noitemsep, topsep=2pt, leftmargin=1.2em}
 
+% ---------- Page Breaks ----------
+% Never split an entry across pages, or part a job from its bullet points
+\interlinepenalty=10000
+\makeatletter
+\@beginparpenalty=10000
+\makeatother
+
 % ---------- Section Formatting ----------
 \titleformat{\section}
 {\Large\bfseries}
 {}{0em}{}
 
-\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
 
+% Lines are drawn as leaders, so they vanish if they land on a page break
 \newcommand{\sectionline}{
     \vspace{6pt}
-    \hrule
-    \vspace{10pt}
+    \leaders\hrule\vskip 0.4pt\nointerlineskip
+    \vspace{8pt}
 }
 
 \newcommand{\subline}{
     \vspace{4pt}
-    \hrule height 0.4pt
-    \vspace{6pt}
+    \leaders\hrule\vskip 0.4pt\nointerlineskip
+    \vspace{5pt}
 }
 
 \begin{document}
@@ -46,10 +54,12 @@
 \sectionline
 \section*{Education}
 
-\textbf{Ph.D. in Medical Physics and Biomedical Engineering} \hfill 2023 - Present \\
+\textbf{Ph.D. in Medical Physics and Biomedical Engineering} \hfill 2024 - Present \\
 University College London
 \\
 \textit{In Progress}
+
+Thesis: Developing a software suite to analyse the potential benefits of upright radiotherapy.
 
 \subline
 
@@ -57,6 +67,8 @@ University College London
 Imperial College London
 \\
 \textit{Distinction}
+
+Research Project: Automatic segmentation and diagnosis for ovarian masses.
 
 \subline
 
@@ -68,14 +80,17 @@ King's College London
 \sectionline
 \section*{Publications}
 
-\textbf{Journal Article} \\
+\textbf{Technical Note} \\
 A low-cost, flexible, and accurate technique to study new immobilisation systems for radiotherapy and their 2D in-plane positional reproducibility and stability \\
 \textit{Physics in Medicine and Biology, Vol. 71} \\
-2026 · DOI: 10.1088/1361-6560/ae6afa
+2026 · DOI: \href{https://doi.org/10.1088/1361-6560/ae6afa}{10.1088/1361-6560/ae6afa}
+
+\subline
+
 \textbf{Journal Article} \\
 Upright radiotherapy for breast cancer: a pre-clinical study considering photon and proton beam access, plus arm positioning \\
 \textit{Frontiers in Oncology, Vol. 15} \\
-2025 · DOI: 10.3389/fonc.2025.1668109
+2025 · DOI: \href{https://doi.org/10.3389/fonc.2025.1668109}{10.3389/fonc.2025.1668109}
 
 \sectionline
 \section*{Conference Presentations}
@@ -178,7 +193,7 @@ HKCCCU Logos Academy, Hong Kong
 
 \subline
 
-\textbf{Tools:} Juypter, React.JS, Next.JS, Node.JS, REST API, Firebase, Git / GitHub, Linux / Bash, LaTeX, Adobe Creative Suite, Google Cloud Computing
+\textbf{Tools:} Jupyter, React.JS, Next.JS, Node.JS, REST API, Firebase, Git / GitHub, Linux / Bash, LaTeX, Adobe Creative Suite, Google Cloud Computing
 
 \subline
 
