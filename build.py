@@ -15,6 +15,7 @@ cv.pdf needs pdflatex on the PATH; without it, that step is skipped.
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -51,9 +52,9 @@ def current(path: Path) -> bytes | None:
     return path.read_bytes() if path.exists() else None
 
 
-def write_page(path: Path, html: str) -> None:
+def write_output(path: Path, text: str) -> None:
     before = current(path)
-    path.write_text(html, encoding="utf-8", newline="\n")
+    path.write_text(text, encoding="utf-8", newline="\n")
     report(path, before)
 
 
@@ -87,7 +88,9 @@ def build_pdf() -> None:
             )
             if result.returncode != 0:
                 print(result.stdout[-2000:])
-                sys.exit("Error: pdflatex failed; cv.pdf was left as it was")
+                reason = re.search(r"^! (.+)$", result.stdout, re.MULTILINE)
+                detail = f" ({reason.group(1)})" if reason else ""
+                sys.exit(f"Error: pdflatex failed{detail}; cv.pdf was left as it was")
 
         pdf = ROOT / "cv.pdf"
         before = current(pdf)
@@ -100,8 +103,6 @@ def main() -> None:
     parser.add_argument("--no-pdf", action="store_true", help="skip compiling cv.pdf")
     args = parser.parse_args()
 
-    os.chdir(ROOT)  # generate_latex.py uses paths relative to the repo root
-
     # Load everything first, so a JSON typo stops the build before any writes
     main_data = load(DATA / "main.json")
     projects = {
@@ -111,18 +112,14 @@ def main() -> None:
     }
 
     print("Main page")
-    write_page(ROOT / "index.html", generate_html.generate(main_data))
+    write_output(ROOT / "index.html", generate_html.generate(main_data))
 
     print("Project pages")
     for name, data in projects.items():
-        write_page(PAGES / f"{name}.html", generate_project.generate(data))
+        write_output(PAGES / f"{name}.html", generate_project.generate(data))
 
     print("CV")
-    tex = ROOT / "cv.tex"
-    before = current(tex)
-    generate_latex.main()
-    tex.write_bytes(tex.read_bytes().replace(b"\r\n", b"\n"))
-    report(tex, before)
+    write_output(ROOT / "cv.tex", generate_latex.generate(main_data))
     if not args.no_pdf:
         build_pdf()
 

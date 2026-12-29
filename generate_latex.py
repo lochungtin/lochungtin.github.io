@@ -32,23 +32,31 @@ def latex_preamble():
 
 \setlist[itemize]{noitemsep, topsep=2pt, leftmargin=1.2em}
 
+% ---------- Page Breaks ----------
+% Never split an entry across pages, or part a job from its bullet points
+\interlinepenalty=10000
+\makeatletter
+\@beginparpenalty=10000
+\makeatother
+
 % ---------- Section Formatting ----------
 \titleformat{\section}
 {\Large\bfseries}
 {}{0em}{}
 
-\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
 
+% Lines are drawn as leaders, so they vanish if they land on a page break
 \newcommand{\sectionline}{
     \vspace{6pt}
-    \hrule
-    \vspace{10pt}
+    \leaders\hrule\vskip 0.4pt\nointerlineskip
+    \vspace{8pt}
 }
 
 \newcommand{\subline}{
     \vspace{4pt}
-    \hrule height 0.4pt
-    \vspace{6pt}
+    \leaders\hrule\vskip 0.4pt\nointerlineskip
+    \vspace{5pt}
 }
 
 \begin{document}
@@ -86,17 +94,18 @@ def header_section(meta, socials):
     name = esc(meta["name"])
     title = esc(meta["title"])
 
-    email = socials[0]["url"]
-    github = socials[1]["url"]
-    linkedin = socials[2]["url"]
+    # Web and email links only: the CV doesn't need a link to itself
+    links = " \\quad\n".join(
+        f'\\href{{{s["url"]}}}{{{esc(s["handle"])}}}'
+        for s in socials
+        if s["url"].startswith(("mailto:", "http://", "https://"))
+    )
 
     return f"""
 {{\\Huge \\textbf{{{name}}}}} \\\\
 \\textit{{{title}}}
 
-\\href{{{email}}}{{{esc(socials[0]["handle"])}}} \\quad
-\\href{{{github}}}{{{esc(socials[1]["handle"])}}} \\quad
-\\href{{{linkedin}}}{{{esc(socials[2]["handle"])}}}
+{links}
 
 \\sectionline
 """
@@ -121,11 +130,23 @@ def education_section(data):
         if "tag" in edu:
             out += f"\\\\\n\\textit{{{esc(edu['tag'])}}}\n"
 
+        # Optional extra line that only appears on the CV
+        if edu.get("cv_note"):
+            out += f"\n{esc(edu['cv_note'])}\n"
+
         if i != len(data["academics"]["education"]) - 1:
             out += "\n\\subline\n\n"
 
     out += "\n\\sectionline\n"
     return out
+
+
+def linked_doi(pub):
+    """The year and DOI, with the DOI linked to the publication's web address."""
+    before, marker, doi = pub["year_doi"].partition("DOI: ")
+    if not (marker and pub.get("url")):
+        return esc(pub["year_doi"])
+    return f"{esc(before + marker)}\\href{{{pub['url']}}}{{{esc(doi)}}}"
 
 
 def publications_section(data):
@@ -135,16 +156,19 @@ def publications_section(data):
 
     out = "\\section*{Publications}\n\n"
 
-    for pub in pubs:
+    for i, pub in enumerate(pubs):
+        kind = esc(pub["type"])
         title = esc(pub["title"])
         venue = esc(pub["venue"])
-        year = esc(pub["year_doi"])
 
-        out += f"""\\textbf{{Journal Article}} \\\\
+        out += f"""\\textbf{{{kind}}} \\\\
 {title} \\\\
 \\textit{{{venue}}} \\\\
-{year}
+{linked_doi(pub)}
 """
+
+        if i != len(pubs) - 1:
+            out += "\n\\subline\n\n"
 
     out += "\n\\sectionline\n"
     return out
@@ -260,10 +284,7 @@ def skills_section(data):
 # =============================
 
 
-def main():
-    with open(INPUT_JSON, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
+def generate(data):
     tex = ""
     tex += latex_preamble()
     tex += header_section(data["meta"], data["about"]["socials"])
@@ -273,8 +294,14 @@ def main():
     tex += experience_section(data)
     tex += skills_section(data)
     tex += latex_closing()
+    return tex
 
-    Path(OUTPUT_TEX).write_text(tex, encoding="utf-8")
+
+def main():
+    with open(INPUT_JSON, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    Path(OUTPUT_TEX).write_text(generate(data), encoding="utf-8", newline="\n")
     print(f"Generated {OUTPUT_TEX}")
 
 

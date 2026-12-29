@@ -174,115 +174,27 @@ def about_paragraphs(paragraphs: list) -> str:
 # ─────────────────────────────────────────────
 
 
-def generate(data: dict) -> str:
-    m = data["meta"]
-    ab = data["about"]
-    ac = data["academics"]
-    exp = data["experience"]
-    sk = data["skills"]
-    pr = data["projects"]
+# Main-page sections in their default order. main.json can override the order,
+# titles and visibility with an optional "sections" list of the same shape;
+# "hidden": true leaves a section off the page.
+DEFAULT_SECTIONS = [
+    {"id": "about", "title": "About Me", "nav": "About"},
+    {"id": "academics", "title": "Academics", "nav": "Academics"},
+    {"id": "experience", "title": "Experience", "nav": "Experience"},
+    {"id": "skills", "title": "Skills", "nav": "Skills"},
+    {"id": "projects", "title": "Projects", "nav": "Projects"},
+]
 
-    lang_count = f"{len(sk['languages']):02d} languages"
-    lib_count = f"{len(sk['libraries']):02d} libraries"
-    spoken_count = f"{len(sk['spoken_languages']):02d} languages"
+# Hero index entries, for sections listed there as something other than their title
+HERO_INDEX = {"academics": ["Education", "Achievements", "Publications"]}
 
-    lang_bars = "".join(skill_bar_item(s) for s in sk["languages"])
-    lib_bars = "".join(skill_bar_item(s) for s in sk["libraries"])
-    spoken_bars = "".join(skill_bar_item(s) for s in sk["spoken_languages"])
 
-    html = f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portfolio &mdash; {e(m['name'])}</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-
-  <!-- NAV -->
-  <nav>
-    <a href="#" class="nav-logo">{e(m['initials'])}</a>
-    <div class="nav-links">
-      <a href="#about">About</a>
-      <a href="#academics">Academics</a>
-      <a href="#experience">Experience</a>
-      <a href="#skills">Skills</a>
-      <a href="#projects">Projects</a>
-    </div>
-    <button class="nav-hamburger" id="hamburger" aria-label="Toggle menu">
-      <span></span><span></span><span></span>
-    </button>
-  </nav>
-
-  <!-- MOBILE MENU -->
-  <div class="mobile-menu" id="mobileMenu">
-    <a href="#about"      class="mobile-menu-item">
-      <div class="mobile-menu-left"><span class="mobile-menu-num">01</span><span class="mobile-menu-label">About Me</span></div>
-      <span class="mobile-menu-arrow">&#8595;</span>
-    </a>
-    <a href="#academics"  class="mobile-menu-item">
-      <div class="mobile-menu-left"><span class="mobile-menu-num">02</span><span class="mobile-menu-label">Academics</span></div>
-      <span class="mobile-menu-arrow">&#8595;</span>
-    </a>
-    <a href="#experience" class="mobile-menu-item">
-      <div class="mobile-menu-left"><span class="mobile-menu-num">03</span><span class="mobile-menu-label">Experience</span></div>
-      <span class="mobile-menu-arrow">&#8595;</span>
-    </a>
-    <a href="#skills"     class="mobile-menu-item">
-      <div class="mobile-menu-left"><span class="mobile-menu-num">04</span><span class="mobile-menu-label">Skills</span></div>
-      <span class="mobile-menu-arrow">&#8595;</span>
-    </a>
-    <a href="#projects"   class="mobile-menu-item">
-      <div class="mobile-menu-left"><span class="mobile-menu-num">05</span><span class="mobile-menu-label">Projects</span></div>
-      <span class="mobile-menu-arrow">&#8595;</span>
-    </a>
-  </div>
-
-  <!-- HERO -->
-  <section id="hero">
-    <div class="hero-left">
-      <div class="hero-dot-grid">
-        <span></span><span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span><span></span>
-      </div>
-      <div>
-        <p class="hero-tag">Portfolio &mdash; {e(m['year'])}</p>
-      </div>
-      <div>
-        <h1 class="hero-name">{e(m['name'])}</h1>
-        <p class="hero-title">{e(m['title'])}</p>
-      </div>
-      <p class="scroll-indicator">Scroll to explore</p>
-    </div>
-    <div class="hero-right">
-      <div class="hero-index">
-        <div class="hero-index-item"><span>01</span> About Me</div>
-        <div class="hero-index-item"><span>02</span> Education</div>
-        <div class="hero-index-item"><span>03</span> Achievements</div>
-        <div class="hero-index-item"><span>04</span> Publications</div>
-        <div class="hero-index-item"><span>05</span> Experience</div>
-        <div class="hero-index-item"><span>06</span> Skills</div>
-        <div class="hero-index-item"><span>07</span> Projects</div>
-      </div>
-      <p class="hero-bio">
-        {m['bio']}
-      </p>
-      <div></div>
-    </div>
-  </section>
-
-  <!-- ABOUT -->
+def section_about(ab, num: str, title: str) -> str:
+    return f"""  <!-- ABOUT -->
   <section id="about">
     <div class="section-header">
-      <div class="section-number">01</div>
-      <h2 class="section-title">About Me</h2>
+      <div class="section-number">{num}</div>
+      <h2 class="section-title">{title}</h2>
       <div class="section-dots"><span></span><span></span><span></span></div>
     </div>
     <div class="about-grid">
@@ -299,13 +211,15 @@ def generate(data: dict) -> str:
         </div>
       </div>
     </div>
-  </section>
+  </section>"""
 
-  <!-- ACADEMICS -->
+
+def section_academics(ac, num: str, title: str) -> str:
+    return f"""  <!-- ACADEMICS -->
   <section id="academics">
     <div class="section-header">
-      <div class="section-number">02</div>
-      <h2 class="section-title">Academics</h2>
+      <div class="section-number">{num}</div>
+      <h2 class="section-title">{title}</h2>
       <div class="section-dots"><span></span><span></span><span></span></div>
     </div>
 
@@ -333,25 +247,37 @@ def generate(data: dict) -> str:
         {pub_cards(ac['publications'])}
       </div>
     </div>
-  </section>
+  </section>"""
 
-  <!-- WORK EXPERIENCE -->
+
+def section_experience(exp, num: str, title: str) -> str:
+    return f"""  <!-- WORK EXPERIENCE -->
   <section id="experience">
     <div class="section-header">
-      <div class="section-number">03</div>
-      <h2 class="section-title">Experience</h2>
+      <div class="section-number">{num}</div>
+      <h2 class="section-title">{title}</h2>
       <div class="section-dots"><span></span><span></span><span></span></div>
     </div>
     <div class="exp-list fade-in">
       {experience_rows(exp)}
     </div>
-  </section>
+  </section>"""
 
-  <!-- SKILLS -->
+
+def section_skills(sk, num: str, title: str) -> str:
+    lang_count = f"{len(sk['languages']):02d} languages"
+    lib_count = f"{len(sk['libraries']):02d} libraries"
+    spoken_count = f"{len(sk['spoken_languages']):02d} languages"
+
+    lang_bars = "".join(skill_bar_item(s) for s in sk["languages"])
+    lib_bars = "".join(skill_bar_item(s) for s in sk["libraries"])
+    spoken_bars = "".join(skill_bar_item(s) for s in sk["spoken_languages"])
+
+    return f"""  <!-- SKILLS -->
   <section id="skills">
     <div class="section-header">
-      <div class="section-number">04</div>
-      <h2 class="section-title">Skills</h2>
+      <div class="section-number">{num}</div>
+      <h2 class="section-title">{title}</h2>
       <div class="section-dots"><span></span><span></span><span></span></div>
     </div>
 
@@ -409,19 +335,131 @@ def generate(data: dict) -> str:
       </div>
 
     </div>
-  </section>
+  </section>"""
 
-  <!-- PROJECTS -->
+
+def section_projects(pr, num: str, title: str) -> str:
+    return f"""  <!-- PROJECTS -->
   <section id="projects">
     <div class="section-header">
-      <div class="section-number">05</div>
-      <h2 class="section-title">Projects</h2>
+      <div class="section-number">{num}</div>
+      <h2 class="section-title">{title}</h2>
       <div class="section-dots"><span></span><span></span><span></span></div>
     </div>
     <div class="project-list fade-in">
       {project_rows(pr)}
     </div>
+  </section>"""
+
+
+SECTION_RENDERERS = {
+    "about": section_about,
+    "academics": section_academics,
+    "experience": section_experience,
+    "skills": section_skills,
+    "projects": section_projects,
+}
+
+
+def nav_links(sections: list) -> str:
+    return "\n".join(
+        f'      <a href="#{s["id"]}">{e(s["nav"])}</a>' for s in sections
+    )
+
+
+def mobile_menu_items(sections: list) -> str:
+    items = []
+    for i, s in enumerate(sections, 1):
+        href = f'href="#{s["id"]}"'
+        items.append(f"""    <a {href:<18} class="mobile-menu-item">
+      <div class="mobile-menu-left"><span class="mobile-menu-num">{i:02d}</span><span class="mobile-menu-label">{e(s["title"])}</span></div>
+      <span class="mobile-menu-arrow">&#8595;</span>
+    </a>""")
+    return "\n".join(items)
+
+
+def hero_index(sections: list) -> str:
+    labels = [
+        label for s in sections for label in HERO_INDEX.get(s["id"], [s["title"]])
+    ]
+    return "\n".join(
+        f'        <div class="hero-index-item"><span>{i:02d}</span> {e(label)}</div>'
+        for i, label in enumerate(labels, 1)
+    )
+
+
+def generate(data: dict) -> str:
+    m = data["meta"]
+    sections = [
+        s
+        for s in data.get("sections") or DEFAULT_SECTIONS
+        if s["id"] in SECTION_RENDERERS and not s.get("hidden")
+    ]
+    sections_html = "\n\n".join(
+        SECTION_RENDERERS[s["id"]](data[s["id"]], f"{i:02d}", e(s["title"]))
+        for i, s in enumerate(sections, 1)
+    )
+
+    html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio &mdash; {e(m['name'])}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-logo">{e(m['initials'])}</a>
+    <div class="nav-links">
+{nav_links(sections)}
+    </div>
+    <button class="nav-hamburger" id="hamburger" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- MOBILE MENU -->
+  <div class="mobile-menu" id="mobileMenu">
+{mobile_menu_items(sections)}
+  </div>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-left">
+      <div class="hero-dot-grid">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div>
+        <p class="hero-tag">Portfolio &mdash; {e(m['year'])}</p>
+      </div>
+      <div>
+        <h1 class="hero-name">{e(m['name'])}</h1>
+        <p class="hero-title">{e(m['title'])}</p>
+      </div>
+      <p class="scroll-indicator">Scroll to explore</p>
+    </div>
+    <div class="hero-right">
+      <div class="hero-index">
+{hero_index(sections)}
+      </div>
+      <p class="hero-bio">
+        {m['bio']}
+      </p>
+      <div></div>
+    </div>
   </section>
+
+{sections_html}
 
   <!-- FOOTER -->
   <footer>

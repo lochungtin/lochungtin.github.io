@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Site editor</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/page/main"><span class="brand-logo" id="logo"></span> Site editor</a>
+    <p class="status" id="status" role="status"></p>
+    <div class="topbar-actions">
+      <button type="button" class="btn quiet" id="undo" title="Undo (Ctrl+Z)">Undo</button>
+      <button type="button" class="btn quiet" id="redo" title="Redo (Ctrl+Shift+Z)">Redo</button>
+      <button type="button" class="btn" id="build" title="Regenerate every page and compile cv.pdf">Build all + CV</button>
+      <button type="button" class="btn primary" id="save" title="Save (Ctrl+S)">Save</button>
+    </div>
+  </header>
+  <div class="layout" id="layout">
+    <nav class="sidebar" id="sidebar" aria-label="Pages and tools"></nav>
+    <main class="view" id="view" tabindex="-1"><p class="loading">Loading…</p></main>
+    <section class="preview" id="preview" aria-label="Preview">
+      <div class="preview-bar">
+        <span class="preview-title">Preview</span>
+        <span class="preview-hint">Click anything to edit it</span>
+        <div class="segmented" role="group" aria-label="Preview width">
+          <button type="button" data-width="desktop">Desktop</button>
+          <button type="button" data-width="phone">Phone</button>
+        </div>
+      </div>
+      <p class="preview-error" id="preview-error" role="alert" hidden></p>
+      <div class="preview-stage" id="stage"></div>
+    </section>
+  </div>
+  <button type="button" class="btn preview-toggle" id="preview-toggle">Show preview</button>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
