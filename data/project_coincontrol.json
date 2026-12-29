@@ -4,7 +4,7 @@
         "portfolio_url": "../index.html",
         "title_prefix": "Coin",
         "title_italic": "Control",
-        "number": "04",
+        "number": "06",
         "tagline": "A mobile money management app for tracking spending and income — with custom categories, real-time analytics, cloud sync, and a built-in calculator pad for on-the-spot expense recording.",
         "status": "Completed",
         "year": "2022",
@@ -24,12 +24,12 @@
             }
         ],
         "prev_project": {
-            "label": "← PhD Research",
-            "url": "project_phd_research.html"
+            "label": "← Project Expedite",
+            "url": "project_expedite.html"
         },
         "next_project": {
-            "label": "Project Expedite →",
-            "url": "project_expedite.html"
+            "label": "Deck, Monitor & jobq →",
+            "url": "project_deck.html"
         }
     },
     "sections": [

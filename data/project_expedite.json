@@ -25,12 +25,12 @@
             }
         ],
         "prev_project": {
-            "label": "← CoinControl",
-            "url": "project_coincontrol.html"
+            "label": "← Ghost AI",
+            "url": "project_kcl_fyp.html"
         },
         "next_project": {
-            "label": "Deck, Monitor & jobq →",
-            "url": "project_deck.html"
+            "label": "CoinControl →",
+            "url": "project_coincontrol.html"
         }
     },
     "sections": [

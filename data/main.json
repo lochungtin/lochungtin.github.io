@@ -3,9 +3,36 @@
     "name": "Timothy Lo",
     "initials": "TL.",
     "title": "Researcher · Developer · Medical Imaging · Artificial Intelligence",
-    "year": "2026",
+    "year": "2027",
     "bio": "Applying computer science in the realm of radiotherapy, not to replace, but to advance."
   },
+  "sections": [
+    {
+      "id": "about",
+      "title": "About Me",
+      "nav": "About"
+    },
+    {
+      "id": "academics",
+      "title": "Academia",
+      "nav": "Academia"
+    },
+    {
+      "id": "experience",
+      "title": "Experience",
+      "nav": "Experience"
+    },
+    {
+      "id": "skills",
+      "title": "Skills",
+      "nav": "Skills"
+    },
+    {
+      "id": "projects",
+      "title": "Projects",
+      "nav": "Projects"
+    }
+  ],
   "about": {
     "paragraphs": [
       "I am a technically driven researcher and developer with a strong foundation in computational modelling, medical imaging, and scientific programming. With a background in programming and a growing focus on advanced analytical methods, I work at the intersection of mathematics, software engineering, and applied science.",
@@ -42,11 +69,11 @@
   "academics": {
     "education": [
       {
-        "years": "2024 - Present",
+        "years": "2024 - 2026",
         "degree": "Ph.D. in Medical Physics and Biomedical Engineering",
         "institution": "University College London, London, United Kingdom",
         "description": "Developing a software suite to analyse the potential benefits of upright radiotherapy.",
-        "tag": "In Progress",
+        "tag": "Thesis Submitted",
         "cv_note": "Thesis: Developing a software suite to analyse the potential benefits of upright radiotherapy."
       },
       {
@@ -87,8 +114,14 @@
     ],
     "conferences": [
       {
-        "type": "Oral Presentation - Proffered Paper",
+        "type": "Oral Presentation",
         "title": "SPLASH: Semi-automatic Pipeline for Lung motion Analysis using Single-frame Human input",
+        "venue": "UPLIFT School –  Artificial Intelligence in Radiotherapy",
+        "year": "2026"
+      },
+      {
+        "type": "Oral Presentation - Proffered Paper",
+        "title": "Respiratory Motion Analysis for the Thoracic Region in the Upright and Supine Postures",
         "venue": "ESTRO 2026 · Stockholm, Sweden",
         "year": "2026"
       },
@@ -99,7 +132,7 @@
         "year": "2026"
       },
       {
-        "type": "Oral Presentation",
+        "type": "Proffered Oral Presentation",
         "title": "GUAVA: a Geometric Upright–supine Anatomical Variation Analysis framework",
         "venue": "Upright Consortium 2026 · Stockholm, Sweden",
         "year": "2026"
@@ -117,7 +150,7 @@
         "year": "2025"
       },
       {
-        "type": "Oral Presentation - Proffered Mini Oral Presentation",
+        "type": "Oral Presentation - Proffered Mini Oral",
         "title": "Computer Vision-based Marker Detection for Quantitative Assessment of Upright Position Reproducibility",
         "venue": "Upright Consortium 2024 · Glasgow, United Kingdom",
         "year": "2024"
@@ -151,7 +184,7 @@
       "tags": ["Project Organisation", "Inter-personal Skills", "Leadership"]
     },
     {
-      "date": "Sep 2024 - Current",
+      "date": "Sep 2024 - Sep 2026",
       "type": "Part Time",
       "role": "Post Graduate Teaching Assistant",
       "company": "University College London, United Kingdom",
@@ -243,6 +276,11 @@
     ],
     "libraries": [
       {
+        "name": "AI Proficiency",
+        "level": "Expert",
+        "pct": 90
+      },
+      {
         "name": "NumPy / Pandas",
         "level": "Expert",
         "pct": 90
@@ -274,7 +312,7 @@
       }
     ],
     "tools": [
-      "Jupyter",
+      "Juypter",
       "React.JS",
       "Next.JS",
       "Node.JS",
@@ -320,10 +358,10 @@
   },
   "projects": [
     {
-      "name": "Ghost AI",
-      "description": "Final Year Project at King's College London - Improving the original ghost AI to more efficiently catch Pacman.",
+      "name": "PhD Research",
+      "description": "Developing a software suite to analyse the potential benefits of upright radiotherapy.",
       "tech": "Python",
-      "url": "pages/project_kcl_fyp.html"
+      "url": "pages/project_phd_research.html"
     },
     {
       "name": "Ovarian Diagnosis",
@@ -332,13 +370,10 @@
       "url": "pages/project_icl_res.html"
     },
     {
-      "name": "PhD Research",
-      "description": "Developing a software suite to analyse the potential benefits of upright radiotherapy.",
+      "name": "Ghost AI",
+      "description": "Final Year Project at King's College London - Improving the original ghost AI to more efficiently catch Pacman.",
       "tech": "Python",
-      "url": "pages/project_phd_research.html"
-    },
-    {
-      "separator": true
+      "url": "pages/project_kcl_fyp.html"
     },
     {
       "name": "AI Snake",
@@ -347,16 +382,19 @@
       "url": "https://github.com/lochungtin/SnakeAI"
     },
     {
-      "name": "CoinControl",
-      "description": "Personal finance management mobile application - Tracking, visualising, and analysing your income and spending habits.",
-      "tech": "React · Firebase",
-      "url": "pages/project_coincontrol.html"
+      "separator": true
     },
     {
       "name": "Project Expedite - Ever Expanding",
       "description": "Puzzle Game Solver - A passion project to mathematically and algorithmically \"solve\" and create solutions for puzzle games.",
       "tech": "Vanilla Python · C++",
       "url": "pages/project_expedite.html"
+    },
+    {
+      "name": "CoinControl",
+      "description": "Personal finance management mobile application - Tracking, visualising, and analysing your income and spending habits.",
+      "tech": "React · Firebase",
+      "url": "pages/project_coincontrol.html"
     },
     {
       "name": "Deck, Monitor & jobq",

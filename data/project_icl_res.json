@@ -4,7 +4,7 @@
         "portfolio_url": "../index.html",
         "title_prefix": "Ovarian",
         "title_italic": "Diagnosis",
-        "number": "02",
+        "number": "03",
         "tagline": "A fully automatic end-to-end pipeline for ovarian cancer diagnosis — combining VQ-UNet segmentation, blob analysis, and a random forest classifier to mirror the diagnostic workflow of radiologists.",
         "status": "Completed",
         "year": "2023",
@@ -24,12 +24,12 @@
             }
         ],
         "prev_project": {
-            "label": "← Ghost AI",
-            "url": "project_kcl_fyp.html"
+            "label": "← ArUco Measurement",
+            "url": "project_armms.html"
         },
         "next_project": {
-            "label": "PhD Research →",
-            "url": "project_phd_research.html"
+            "label": "Ghost AI →",
+            "url": "project_kcl_fyp.html"
         }
     },
     "sections": [

@@ -9,7 +9,8 @@ Usage:
 
 Edits stay in the browser until you press Save. Saving writes the JSON files and
 regenerates the matching HTML pages (and cv.tex) with the same generators that
-build.py uses. The server only listens on this computer. Stop it with Ctrl+C.
+build.py uses. "Go Live" rebuilds everything, then commits and pushes the files
+you choose. The server only listens on this computer. Stop it with Ctrl+C.
 """
 
 import argparse
@@ -400,7 +401,116 @@ def run_build(_body: dict) -> dict:
     return {"ok": result.returncode == 0, "output": result.stdout}
 
 
+# ─────────────────────────────────────────────
+# Go Live: commit and push
+# ─────────────────────────────────────────────
+
+# What the dashboard writes. Go Live preselects these; other files are opt-in.
+SITE_FILES = ("data/", "img/", "pages/", "index.html", "cv.tex", "cv.pdf")
+
+
+def git(*args: str, stdin: str = "", timeout: int = 60) -> str:
+    env = {
+        **os.environ,
+        "GIT_TERMINAL_PROMPT": "0",  # fail instead of waiting for a password here
+        "GIT_LITERAL_PATHSPECS": "1",
+        "LC_ALL": "C",
+    }
+    try:
+        result = subprocess.run(
+            ["git", *args],
+            cwd=ROOT,
+            env=env,
+            input=stdin,
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout,
+        )
+    except FileNotFoundError:
+        raise ApiError(500, "Git isn't installed, or isn't on the PATH")
+    except subprocess.TimeoutExpired:
+        raise ApiError(504, f"git {args[0]} took too long and was stopped")
+    if result.returncode != 0:
+        lines = (result.stderr or result.stdout).strip().splitlines()
+        lines = [line for line in lines if not line.startswith(("warning:", "hint:"))]
+        raise ApiError(502, f"git {args[0]} failed: " + " ".join(lines[-3:]))
+    return result.stdout
+
+
+def live_branch() -> str:
+    """The branch the site is published from, which has to be checked out."""
+    live = git("rev-parse", "--abbrev-ref", "origin/HEAD").strip()
+    live = live.removeprefix("origin/")
+    current = git("branch", "--show-current").strip()
+    if current != live:
+        raise ApiError(
+            409,
+            f"The live site is published from {live}, but you're on "
+            f"{current or 'no branch'}. Switch to {live} first.",
+        )
+    return live
+
+
+def git_changes() -> list[dict]:
+    entries = git(
+        "status", "--porcelain", "-z", "--untracked-files=all", "--no-renames"
+    ).split("\0")
+    changes = []
+    for entry in filter(None, entries):
+        code, path = entry[:2], entry[3:]
+        state = "new" if code in ("??", "A ") else "deleted" if "D" in code else ""
+        site = path.startswith(SITE_FILES)
+        changes.append({"path": path, "state": state, "site": site})
+    return changes
+
+
+def live_check(_body: dict) -> dict:
+    """Bring every generated file up to date, then report what would be published."""
+    branch = live_branch()
+    git("fetch", "--quiet", "origin", branch)
+    behind = int(git("rev-list", "--count", f"HEAD..origin/{branch}"))
+    if behind:
+        raise ApiError(
+            409,
+            f"GitHub has {behind} commit{'s' * (behind > 1)} that this computer "
+            "doesn't. Run git pull, then try again.",
+        )
+    built = run_build({})
+    domain = ROOT / "CNAME"
+    return {
+        "build": built,
+        "changes": git_changes(),
+        "unpushed": git("log", "--format=%s", f"origin/{branch}..HEAD").splitlines(),
+        "site": domain.read_text(encoding="utf-8").strip() if domain.exists() else "",
+    }
+
+
+def go_live(body: dict) -> dict:
+    branch = live_branch()
+    paths, message = body["paths"], body["message"].strip()
+    if set(paths) - {change["path"] for change in git_changes()}:
+        raise ApiError(409, "The files changed in the meantime. Press Go Live again.")
+    if paths:
+        if not message:
+            raise ApiError(400, "Describe the change first")
+        # Naming the files keeps anything else, staged or not, out of the commit
+        listed = ("--pathspec-from-file=-", "--pathspec-file-nul")
+        git("add", "--all", *listed, stdin="\0".join(paths))
+        git("commit", "--quiet", "-m", message, *listed, stdin="\0".join(paths))
+        print(f"  committed  {len(paths)} files: {message}")
+    try:
+        git("push", "--quiet", "origin", f"HEAD:{branch}", timeout=180)
+    except ApiError as err:
+        saved = "Your changes are committed on this computer, but " if paths else ""
+        raise ApiError(502, f"{saved}they aren't live yet. {err}" if saved else str(err))
+    print(f"  pushed     {branch}")
+    return {"commit": git("rev-parse", "--short", "HEAD").strip()}
+
+
 ACTIONS = {
+    "/api/live/check": live_check,
+    "/api/live": go_live,
     "/api/preview": preview,
     "/api/save": save,
     "/api/image/delete": delete_image,

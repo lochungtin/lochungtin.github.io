@@ -4,7 +4,7 @@
         "portfolio_url": "portfolio.html",
         "title_prefix": "ArUco",
         "title_italic": "Measurement",
-        "number": "03",
+        "number": "02",
         "tagline": "A low-cost, calibration-free, portable system coupling printable ArUco markers with consumer cameras to quantify patient positional reproducibility for novel radiotherapy immobilisation devices — achieving sub-millimetre accuracy comparable to commercial SGRT systems.",
         "status": "Published",
         "year": "2025",
@@ -28,10 +28,13 @@
             }
         ],
         "prev_project": {
-            "label": "← Ovarian Diagnosis",
-            "url": "#"
+            "label": "← PhD Research",
+            "url": "project_phd_research.html"
         },
-        "next_project": null
+        "next_project": {
+            "label": "Ovarian Diagnosis →",
+            "url": "project_icl_res.html"
+        }
     },
     "sections": [
         {

@@ -232,12 +232,79 @@ async function buildAll() {
   btn.textContent = 'Build all + CV';
 }
 
+// ── Going live ───────────────────────────────────────────────────────
+
+/** "Update Main page, Ghost AI and 2 more" from the files being published. */
+function describe(changes) {
+  const names = [...new Set(changes.map(({ path }) => {
+    const page = path.match(/(?:data|pages)\/(project_\w+)\./)?.[1];
+    if (page) return page === app.template ? 'page template' : pageTitle(page);
+    if (/^(data\/main\.json|index\.html)$/.test(path)) return 'main page';
+    if (path.startsWith('img/')) return 'images';
+    return path.startsWith('cv.') ? 'CV' : path;
+  }))];
+  const shown = names.slice(0, 3).join(', ');
+  return names.length ? `Update ${shown}${names.length > 3 ? ` and ${names.length - 3} more` : ''}` : '';
+}
+
+async function goLive() {
+  if (!(await save())) return;
+  const btn = $('#live');
+  const busy = label => { btn.disabled = !!label; btn.textContent = label || 'Go Live'; };
+  busy('Checking…');
+  try {
+    const { build, changes, unpushed, site } = await post('live/check');
+    const place = site || 'the live site';
+    if (!changes.length && !unpushed.length) {
+      toast(`Nothing to publish. Everything here is already on ${place}.`);
+      return;
+    }
+    const files = list => list.map(change => {
+      const box = h('input', { type: 'checkbox', checked: change.site });
+      return { box, change, row: h('label', { class: 'check' }, box, h('span', { class: 'path' }, change.path), change.state && h('span', { class: 'badge' }, change.state)) };
+    });
+    const mine = files(changes.filter(c => c.site));
+    const others = files(changes.filter(c => !c.site));
+    const chosen = () => [...mine, ...others].filter(f => f.box.checked).map(f => f.change);
+    const message = h('input', { type: 'text', id: 'live-message', value: describe(changes.filter(c => c.site)) });
+    const plan = await dialog({
+      title: 'Go live',
+      body: [
+        h('p', null, `This commits the files you choose and pushes them to GitHub, which publishes them on ${place}.`),
+        !build.ok && h('p', { class: 'note warn' }, `Something didn't build, so its last version will be published. ${build.output.trim().split('\n').at(-1)}`),
+        changes.length > 0 && h('div', { class: 'field' }, h('label', { for: 'live-message' }, 'What changed'), message),
+        mine.length > 0 && h('div', { class: 'group' }, h('p', { class: 'group-label' }, `Site files (${mine.length})`), h('div', { class: 'file-list' }, mine.map(f => f.row))),
+        others.length > 0 && h('div', { class: 'group' }, h('p', { class: 'group-label' }, 'Other changed files, not included unless you tick them'), h('div', { class: 'file-list' }, others.map(f => f.row))),
+        unpushed.length > 0 && h('div', { class: 'group' }, h('p', { class: 'group-label' }, 'Earlier commits that will be published too'), h('ul', { class: 'plain-list' }, unpushed.map(s => h('li', null, s)))),
+      ].filter(Boolean),
+      actions: [{
+        label: 'Go Live', primary: true,
+        value: () => {
+          const paths = chosen().map(c => c.path);
+          if (paths.length && !message.value.trim()) { message.focus(); return undefined; }
+          if (!paths.length && !unpushed.length) return undefined;
+          return { paths, message: message.value };
+        },
+      }, { label: 'Cancel', value: null }],
+    });
+    if (!plan) return;
+    busy('Publishing…');
+    await post('live', plan);
+    toast(`Pushed to GitHub. ${place} usually updates within a few minutes.`, site ? { action: ['Open site', () => window.open(`https://${site}`, '_blank', 'noopener')] } : {});
+  } catch (err) {
+    toast(err.message, { error: true });
+  } finally {
+    busy(null);
+  }
+}
+
 // ── Start ────────────────────────────────────────────────────────────
 
 $('#save').addEventListener('click', () => save());
 $('#undo').addEventListener('click', undo);
 $('#redo').addEventListener('click', redo);
 $('#build').addEventListener('click', buildAll);
+$('#live').addEventListener('click', goLive);
 $('#preview-toggle').addEventListener('click', ev => {
   const on = $('#layout').classList.toggle('show-preview');
   ev.target.textContent = on ? 'Back to editing' : 'Show preview';

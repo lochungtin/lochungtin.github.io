@@ -4,10 +4,10 @@
         "portfolio_url": "../index.html",
         "title_prefix": "PhD",
         "title_italic": "Research",
-        "number": "03",
+        "number": "01",
         "tagline": "Developing a software suite to analyse the potential benefits of upright radiotherapy.",
-        "status": "In Progress",
-        "year": "2024 – Present",
+        "status": "Thesis Submitted",
+        "year": "2024 – 2026",
         "role": "PhD Researcher · University College London",
         "stack": "Python",
         "tags": [
@@ -17,13 +17,10 @@
             "Medical Imaging"
         ],
         "links": [],
-        "prev_project": {
-            "label": "← Ovarian Diagnosis",
-            "url": "project_icl_res.html"
-        },
+        "prev_project": null,
         "next_project": {
-            "label": "CoinControl →",
-            "url": "project_coincontrol.html"
+            "label": "ArUco Measurement →",
+            "url": "project_armms.html"
         }
     },
     "sections": [

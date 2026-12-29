@@ -4,7 +4,7 @@
         "portfolio_url": "../index.html",
         "title_prefix": "Ghost",
         "title_italic": "AI",
-        "number": "01",
+        "number": "04",
         "tagline": "Evaluating and improving adversarial ghost agents in Pacman using Markov Decision Processes, Deep Temporal Difference Learning, and Neuroevolutionary Genetic Algorithms.",
         "status": "Completed",
         "year": "2022",
@@ -22,10 +22,13 @@
                 "url": "#"
             }
         ],
-        "prev_project": null,
-        "next_project": {
-            "label": "Ovarian Diagnosis →",
+        "prev_project": {
+            "label": "← Ovarian Diagnosis",
             "url": "project_icl_res.html"
+        },
+        "next_project": {
+            "label": "Project Expedite →",
+            "url": "project_expedite.html"
         }
     },
     "sections": [
