@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Page not found &mdash; Timothy Lo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="not-found">
+
+  <!-- NAV -->
+  <nav>
+    <a href="/" class="nav-logo">TL.</a>
+    <div class="nav-links">
+      <a href="/#about">About</a>
+      <a href="/#academics">Academia</a>
+      <a href="/#experience">Experience</a>
+      <a href="/#skills">Skills</a>
+      <a href="/#projects">Projects</a>
+    </div>
+    <button class="nav-hamburger" id="hamburger" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- MOBILE MENU -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="/#about"     class="mobile-menu-item">
+      <div class="mobile-menu-left"><span class="mobile-menu-num">01</span><span class="mobile-menu-label">About Me</span></div>
+      <span class="mobile-menu-arrow">&#8595;</span>
+    </a>
+    <a href="/#academics" class="mobile-menu-item">
+      <div class="mobile-menu-left"><span class="mobile-menu-num">02</span><span class="mobile-menu-label">Academia</span></div>
+      <span class="mobile-menu-arrow">&#8595;</span>
+    </a>
+    <a href="/#experience" class="mobile-menu-item">
+      <div class="mobile-menu-left"><span class="mobile-menu-num">03</span><span class="mobile-menu-label">Experience</span></div>
+      <span class="mobile-menu-arrow">&#8595;</span>
+    </a>
+    <a href="/#skills"    class="mobile-menu-item">
+      <div class="mobile-menu-left"><span class="mobile-menu-num">04</span><span class="mobile-menu-label">Skills</span></div>
+      <span class="mobile-menu-arrow">&#8595;</span>
+    </a>
+    <a href="/#projects"  class="mobile-menu-item">
+      <div class="mobile-menu-left"><span class="mobile-menu-num">05</span><span class="mobile-menu-label">Projects</span></div>
+      <span class="mobile-menu-arrow">&#8595;</span>
+    </a>
+  </div>
+
+  <!-- 404 -->
+  <main id="hero">
+    <div class="hero-left">
+      <div class="hero-dot-grid" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="missing"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <p class="hero-tag">Page not found</p>
+      <div>
+        <h1 class="hero-name" aria-label="404">4<em>0</em>4</h1>
+        <p class="hero-title">There is no page at this address</p>
+      </div>
+      <p class="missing-path" id="missingPath"></p>
+    </div>
+    <div class="hero-right">
+      <div class="hero-index" role="navigation" aria-label="Pages on this site">
+        <a href="/" class="hero-index-item"><span>01</span> Main page</a>
+        <a href="/pages/project_phd_research.html" class="hero-index-item"><span>02</span> PhD Research</a>
+        <a href="/pages/project_icl_res.html" class="hero-index-item"><span>03</span> Ovarian Diagnosis</a>
+        <a href="/pages/project_kcl_fyp.html" class="hero-index-item"><span>04</span> Ghost AI</a>
+        <a href="/pages/project_expedite.html" class="hero-index-item"><span>05</span> Project Expedite - Ever Expanding</a>
+        <a href="/pages/project_coincontrol.html" class="hero-index-item"><span>06</span> CoinControl</a>
+        <a href="/pages/project_deck.html" class="hero-index-item"><span>07</span> Deck, Monitor &amp; jobq</a>
+      </div>
+      <p class="hero-bio">
+        It may have moved, or the link may be out of date. One of these pages might be what you were looking for.
+      </p>
+      <div></div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-name">Timothy Lo.</div>
+    <div class="theme-toggle" role="group" aria-label="Colour theme">
+      <button class="theme-btn" data-mode="light" title="Light mode">&#9788;</button>
+      <button class="theme-btn" data-mode="auto"  title="Auto (time-based)">&#9680;</button>
+      <button class="theme-btn" data-mode="dark"  title="Dark mode">&#9790;</button>
+    </div>
+    <div class="footer-dots">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="footer-copy">&copy; 2027 &mdash; All rights reserved</div>
+  </footer>
+
+  <script>
+    document.getElementById('missingPath').textContent = location.pathname;
+  </script>
+  <script src="/theme.js"></script>
+  <script src="/main.js" defer></script>
+</body>
+</html>
