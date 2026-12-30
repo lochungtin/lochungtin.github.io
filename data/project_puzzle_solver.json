@@ -1,0 +1,329 @@
+{
+    "meta": {
+        "nav_logo": "CTL.",
+        "portfolio_url": "../index.html",
+        "title_prefix": "Jigsaw",
+        "title_italic": "Solver",
+        "number": "05",
+        "tagline": "Solving an all-white jigsaw from photos, using nothing but the shape of the pieces.",
+        "status": "Completed",
+        "year": "2026",
+        "role": "Solo Developer",
+        "stack": "Python · Numba · CUDA (CuPy) · OpenCV · JavaScript",
+        "tags": [
+            "Computer Vision",
+            "Algorithm Design",
+            "Graph Theory",
+            "Dynamic Programming",
+            "GPU Computing"
+        ],
+        "links": [
+            {
+                "label": "GitHub ↗",
+                "url": "https://github.com/lochungtin/puzzle-solver"
+            }
+        ],
+        "prev_project": {
+            "label": "← Ghost AI",
+            "url": "project_kcl_fyp.html"
+        },
+        "next_project": {
+            "label": "Project Expedite →",
+            "url": "project_expedite.html"
+        }
+    },
+    "sections": [
+        {
+            "id": "overview",
+            "title": "Overview",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "style": "lead",
+                    "text": "A solver for jigsaws with nothing printed on them. It takes one photo per piece, measures the shape of every edge, and puts the puzzle together from shape alone. A page in the browser takes the photos and plays back how the puzzle came together."
+                },
+                {
+                    "type": "paragraph",
+                    "text": "It placed all 108 pieces of a real, all-white puzzle correctly, and recovered the rotation of each one. It has also solved made-up puzzles of up to 5,000 pieces in under 20 seconds. It runs on an NVIDIA graphics card if there is one, on the CPU if there isn't, and entirely on the local machine."
+                },
+                {
+                    "type": "callout",
+                    "stats": [
+                        {
+                            "num": "108/108",
+                            "label": "Pieces of the real puzzle in the right place and rotation"
+                        },
+                        {
+                            "num": "5,000",
+                            "label": "Pieces in the largest made-up puzzle solved"
+                        },
+                        {
+                            "num": "1.6 s",
+                            "label": "From photos to finished puzzle on an RTX 4060, for 108 pieces"
+                        }
+                    ]
+                },
+                {
+                    "type": "gallery",
+                    "title": "Screenshots of the page",
+                    "items": [
+                        {
+                            "src": "../img/puzzle_solver/solving.jpg",
+                            "alt": "The solve step part-way through the real puzzle: 84 of 108 pieces lie on the grid in 17 coloured islands, and the other pieces wait on the right",
+                            "caption": "The real puzzle, part-way through. Each colour is an island of pieces that have been joined."
+                        },
+                        {
+                            "src": "../img/puzzle_solver/threshold.jpg",
+                            "alt": "The threshold step: photos of white pieces with their edges traced in green, orange and blue, and a panel with a close-up, a chart and a slider",
+                            "caption": "Setting the threshold. Every outline follows the slider, and the chart shows how many joints match."
+                        },
+                        {
+                            "src": "../img/puzzle_solver/solving_2000.jpg",
+                            "alt": "The solve step for a made-up puzzle of 2,000 pieces: large coloured islands cover most of the grid",
+                            "caption": "A made-up puzzle of 2,000 pieces, with the islands growing together."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "problem",
+            "title": "The Problem",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "text": "An all-white puzzle takes away the usual clues. There is no colour and no pattern, and nothing shows which way up a piece goes. What is left is the cut: 195 joints between the pieces, each slightly different."
+                },
+                {
+                    "type": "paragraph",
+                    "text": "The differences are small. The pieces are about 290 pixels wide in the photos. Lay two edges that belong together on top of each other, and they are typically 0.87 pixels apart. The best wrong partner is typically 1.88 pixels off, and the two ranges overlap. No fixed limit separates right from wrong, so the solver has to weigh the joints against each other."
+                },
+                {
+                    "type": "bullet_list",
+                    "style": "boxed",
+                    "title": "What the solver has to work out by itself",
+                    "items": [
+                        "Rotation — every photo was given a random quarter turn, on top of the up to 10 degrees by which the piece already lay askew.",
+                        "Position — the photos were shuffled. The key is only used to score the finished puzzle.",
+                        "Grid size — it follows from the number of pieces and the number of flat edges."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "approach",
+            "title": "Approach",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "text": "The first plan was a threshold with Canny edge detection, then dynamic time warping to compare the edges. Testing every step on the real photos changed both. Canny broke each outline into 9 to 36 fragments, where a plain threshold gives one closed line. And another way of comparing edges turned out to be more accurate."
+                },
+                {
+                    "type": "numbered_list",
+                    "style": "steps",
+                    "items": [
+                        {
+                            "title": "Outline",
+                            "text": "Trace the line where the brightness crosses the threshold, more finely than whole pixels."
+                        },
+                        {
+                            "title": "Corners and edges",
+                            "text": "Find the sharp turns, try every set of four, and keep the one that makes the best piece. Cut the outline there, and label each edge as flat, stud or socket."
+                        },
+                        {
+                            "title": "Compare",
+                            "text": "Lay each stud on each socket of similar length, shift and turn it until it fits best, and measure the gap that is left. The result is a graph, with edges as nodes and possible joints as links."
+                        },
+                        {
+                            "title": "Assemble",
+                            "text": "Join the surest pairs first, as long as no rule is broken. Harder puzzles go on to gap filling, a beam search, and repair."
+                        }
+                    ]
+                },
+                {
+                    "type": "image",
+                    "src": "../img/puzzle_solver/edges.jpg",
+                    "alt": "The same piece three times: as photographed, with its outline and four corners marked, and with its edges coloured by kind",
+                    "label": "Fig. 1",
+                    "caption": "One piece as the solver sees it: the photo, the outline with its four corners, and the edges. Green is flat, orange a stud, and blue a socket."
+                }
+            ]
+        },
+        {
+            "id": "implementation",
+            "title": "Implementation",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "text": "Everything depends on ranking the right partner first, so several ways to score a pair were compared on the real puzzle. The best one aligns the two edges with ICP (iterative closest point) and takes the distance between the curves. It ranked the true partner first for 388 of 390 edges, and second for the other two."
+                },
+                {
+                    "type": "table",
+                    "headers": [
+                        "Method",
+                        "True partner ranked first",
+                        "Worst rank"
+                    ],
+                    "rows": [
+                        {
+                            "cells": [
+                                "**Closest point after ICP**",
+                                "**99.5%**",
+                                "**2**"
+                            ],
+                            "highlight": true
+                        },
+                        {
+                            "cells": [
+                                "DTW on points, after one alignment",
+                                "98.2%",
+                                "11"
+                            ],
+                            "highlight": false
+                        },
+                        {
+                            "cells": [
+                                "Turning angle, no warping",
+                                "92.1%",
+                                "67"
+                            ],
+                            "highlight": false
+                        },
+                        {
+                            "cells": [
+                                "DTW on points, lined up by corners only",
+                                "83.3%",
+                                "43"
+                            ],
+                            "highlight": false
+                        },
+                        {
+                            "cells": [
+                                "DTW on turning angle, slight warping",
+                                "24.4%",
+                                "101"
+                            ],
+                            "highlight": false
+                        }
+                    ]
+                },
+                {
+                    "type": "paragraph",
+                    "text": "Dynamic time warping still has a job. The number of pairs grows with the square of the number of pieces, so large puzzles use it to pick the 32 best candidates for each edge, and only those are measured exactly."
+                },
+                {
+                    "type": "numbered_list",
+                    "style": "boxed",
+                    "title": "Assembling, one step harder at a time",
+                    "items": [
+                        "**Grow.** Take the pairs where stud and socket each prefer the other, surest first, and join their islands. This is Kruskal's spanning tree algorithm with checks on the shape.",
+                        "**Fill.** Compare the pieces that are left with all neighbours of a gap at once, and fill the clearest gap first.",
+                        "**Beam search.** Fill the grid line by line and keep the few thousand best partial grids. If two have used the same pieces and show the same open edges, only the better one stays, which is dynamic programming.",
+                        "**Repair.** Trace which joints could have caused the conflicts, take the most suspicious ones apart, and assemble again, with many attempts side by side."
+                    ]
+                },
+                {
+                    "type": "code",
+                    "lang": "Python",
+                    "filename": "solver/assemble.py",
+                    "code": "def grow(board: Board):\n    graph = board.graph\n    joined = 0\n    for squares, sure, a, b in zip(*(x.tolist() for x in graph.mutual_best())):\n        # A shaky joint must be backed by a second one; otherwise fill decides later.\n        firm = squares or sure >= graph.settings.min_confidence\n        joined += board.try_join(a, b, lambda costs: firm or len(costs) >= 2)\n    return joined"
+                },
+                {
+                    "type": "paragraph",
+                    "text": "The heavy steps exist twice, as CUDA kernels and as compiled Numba code that uses every CPU core. Both offer the same functions, so the rest of the solver doesn't know which one it is using. The page is plain HTML, CSS and JavaScript, served by Python's standard library."
+                }
+            ]
+        },
+        {
+            "id": "results",
+            "title": "Results",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "text": "All 108 pieces ended up in the right place and rotation, and all 195 joints are correct. The solver also got there with 20 other sets of random quarter turns, and with a piece missing, which leaves one hole."
+                },
+                {
+                    "type": "image",
+                    "src": "../img/puzzle_solver/solved.jpg",
+                    "alt": "The finished puzzle: 9 rows of 12 white pieces, each with its number, and one joint near the bottom left drawn in red",
+                    "label": "Fig. 2",
+                    "caption": "The finished puzzle, put together from the photos. The red joint is correct, but looser than the rest: a bit of lint on piece 054 became part of its outline."
+                },
+                {
+                    "type": "table",
+                    "headers": [
+                        "Pieces",
+                        "First version",
+                        "CPU",
+                        "GPU"
+                    ],
+                    "rows": [
+                        {
+                            "cells": [
+                                "**108, real**",
+                                "4.2 s",
+                                "2.2 s",
+                                "**1.6 s**"
+                            ],
+                            "highlight": true
+                        },
+                        {
+                            "cells": [
+                                "500",
+                                "13.8 s",
+                                "3.8 s",
+                                "2.2 s"
+                            ],
+                            "highlight": false
+                        },
+                        {
+                            "cells": [
+                                "1,200",
+                                "31.4 s",
+                                "7.1 s",
+                                "3.3 s"
+                            ],
+                            "highlight": false
+                        },
+                        {
+                            "cells": [
+                                "2,000",
+                                "54.2 s",
+                                "11.2 s",
+                                "4.6 s"
+                            ],
+                            "highlight": false
+                        }
+                    ]
+                },
+                {
+                    "type": "paragraph",
+                    "text": "These are whole runs on a Ryzen 5 3600 and an RTX 4060, from starting the command to writing the finished picture. The three larger puzzles are made up. Every piece was placed correctly in all of them."
+                }
+            ]
+        },
+        {
+            "id": "challenges",
+            "title": "Challenges",
+            "blocks": [
+                {
+                    "type": "challenges",
+                    "items": [
+                        {
+                            "title": "Thresholding its capabilities",
+                            "text": "Automatic thresholding (Otsu) picked a grey level of about 112. That is close to the shaded side wall of the pieces, so the outline jumped between the wall and the top face, and only 41 to 43% of the edges ranked their true partner first. At 45, the line always follows the outer rim, and it is 99.5%."
+                        },
+                        {
+                            "title": "Warping the truth",
+                            "text": "Dynamic time warping stretches one curve to fit another. But all the studs have a similar shape, and differ mainly in position, width and height. Stretching removes exactly those differences, so wrong pairs looked as good as right ones until the edges were aligned first."
+                        },
+                        {
+                            "title": "Drowned by noise",
+                            "text": "On a noisy copy of the puzzle, one true joint was missing from the list of candidates. The beam search then found another way to fill the whole grid, and it looked solved. Now the search may use every joint of similar length, not only the ones that matching picked."
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

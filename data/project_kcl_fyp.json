@@ -27,8 +27,8 @@
             "url": "project_icl_res.html"
         },
         "next_project": {
-            "label": "Project Expedite →",
-            "url": "project_expedite.html"
+            "label": "Jigsaw Solver →",
+            "url": "project_puzzle_solver.html"
         }
     },
     "sections": [

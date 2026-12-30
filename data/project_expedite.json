@@ -4,7 +4,7 @@
         "portfolio_url": "../index.html",
         "title_prefix": "Project",
         "title_italic": "Expedite",
-        "number": "05",
+        "number": "06",
         "tagline": "Automating fun, one puzzle game at a time.",
         "status": "Lifelong Project",
         "year": "Since 2022",
@@ -25,8 +25,8 @@
             }
         ],
         "prev_project": {
-            "label": "← Ghost AI",
-            "url": "project_kcl_fyp.html"
+            "label": "← Jigsaw Solver",
+            "url": "project_puzzle_solver.html"
         },
         "next_project": {
             "label": "CoinControl →",

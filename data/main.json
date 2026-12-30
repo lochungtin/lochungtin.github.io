@@ -385,6 +385,12 @@
       "separator": true
     },
     {
+      "name": "Jigsaw Solver",
+      "description": "Solving an all-white jigsaw from photos, using nothing but the shape of the pieces.",
+      "tech": "Python · CUDA",
+      "url": "pages/project_puzzle_solver.html"
+    },
+    {
       "name": "Project Expedite - Ever Expanding",
       "description": "Puzzle Game Solver - A passion project to mathematically and algorithmically \"solve\" and create solutions for puzzle games.",
       "tech": "Vanilla Python · C++",
@@ -395,6 +401,9 @@
       "description": "Personal finance management mobile application - Tracking, visualising, and analysing your income and spending habits.",
       "tech": "React · Firebase",
       "url": "pages/project_coincontrol.html"
+    },
+    {
+      "separator": true
     },
     {
       "name": "Deck, Monitor & jobq",
