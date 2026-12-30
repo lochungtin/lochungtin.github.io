@@ -8,7 +8,7 @@ Usage:
     python dashboard.py --no-browser   # don't open the browser
 
 Edits stay in the browser until you press Save. Saving writes the JSON files and
-regenerates the matching HTML pages (and cv.tex) with the same generators that
+regenerates the matching HTML pages (and 404.html, cv.tex) with the same generators that
 build.py uses. "Go Live" rebuilds everything, then commits and pushes the files
 you choose. The server only listens on this computer. Stop it with Ctrl+C.
 """
@@ -196,7 +196,9 @@ def render(name: str, data: dict) -> str:
             loaded[module.__name__] = source_time(module)
     try:
         if name == "main":
-            generate_latex.generate(data)  # the CV must build from it too
+            # The CV and the 404 page must build from it too
+            generate_latex.generate(data)
+            generate_html.generate_404(data)
             return generate_html.generate(data)
         return generate_project.generate(data)
     except Exception as err:
@@ -245,7 +247,7 @@ def site_files() -> list[str]:
 
 def handmade_pages(files: list[str]) -> list[dict]:
     """HTML pages that aren't generated from JSON, with the links they contain."""
-    generated = {html_path(name) for name in page_names()}
+    generated = {"404.html"} | {html_path(name) for name in page_names()}
     pages = []
     for path in files:
         if path.endswith(".html") and path not in generated:
@@ -335,6 +337,7 @@ def save(body: dict) -> dict:
         if name != TEMPLATE:
             write(ROOT / html_path(name), pages[name])
         if name == "main":
+            write(ROOT / "404.html", generate_html.generate_404(file["data"]))
             write(ROOT / "cv.tex", generate_latex.generate(file["data"]))
     for name in deletes:
         json_path(name).unlink(missing_ok=True)
@@ -406,7 +409,15 @@ def run_build(_body: dict) -> dict:
 # ─────────────────────────────────────────────
 
 # What the dashboard writes. Go Live preselects these; other files are opt-in.
-SITE_FILES = ("data/", "img/", "pages/", "index.html", "cv.tex", "cv.pdf")
+SITE_FILES = (
+    "data/",
+    "img/",
+    "pages/",
+    "index.html",
+    "404.html",
+    "cv.tex",
+    "cv.pdf",
+)
 
 
 def git(*args: str, stdin: str = "", timeout: int = 60) -> str:
@@ -599,7 +610,16 @@ class Handler(BaseHTTPRequestHandler):
         elif path.startswith("/preview/"):
             self.get_preview(path.removeprefix("/preview/") or "index.html")
         else:
-            self.reply_file(ROOT, path.lstrip("/"))
+            self.get_site_file(path.lstrip("/"))
+
+    def get_site_file(self, path: str) -> None:
+        try:
+            self.reply_file(ROOT, path)
+        except ApiError:  # show the 404 page, as GitHub Pages does
+            page = ROOT / "404.html"
+            if not page.exists():
+                raise
+            self.reply(404, page.read_bytes(), MIME[".html"])
 
     def get_preview(self, path: str) -> None:
         if path not in previews:

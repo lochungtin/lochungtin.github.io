@@ -239,7 +239,7 @@ function describe(changes) {
   const names = [...new Set(changes.map(({ path }) => {
     const page = path.match(/(?:data|pages)\/(project_\w+)\./)?.[1];
     if (page) return page === app.template ? 'page template' : pageTitle(page);
-    if (/^(data\/main\.json|index\.html)$/.test(path)) return 'main page';
+    if (/^(data\/main|index|404)\.\w+$/.test(path)) return 'main page';
     if (path.startsWith('img/')) return 'images';
     return path.startsWith('cv.') ? 'CV' : path;
   }))];

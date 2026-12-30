@@ -170,6 +170,49 @@ def about_paragraphs(paragraphs: list) -> str:
 
 
 # ─────────────────────────────────────────────
+# Shared page parts
+# ─────────────────────────────────────────────
+
+FONTS = """  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">"""
+
+
+def navigation(m: dict, sections: list, home: str = "") -> str:
+    """Top bar and mobile menu. home is where the main page is, if not this page."""
+    return f"""  <!-- NAV -->
+  <nav>
+    <a href="{home or '#'}" class="nav-logo">{e(m['initials'])}</a>
+    <div class="nav-links">
+{nav_links(sections, home)}
+    </div>
+    <button class="nav-hamburger" id="hamburger" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- MOBILE MENU -->
+  <div class="mobile-menu" id="mobileMenu">
+{mobile_menu_items(sections, home)}
+  </div>"""
+
+
+def footer(m: dict) -> str:
+    return f"""  <!-- FOOTER -->
+  <footer>
+    <div class="footer-name">{e(m['name'])}.</div>
+    <div class="theme-toggle" role="group" aria-label="Colour theme">
+      <button class="theme-btn" data-mode="light" title="Light mode">&#9788;</button>
+      <button class="theme-btn" data-mode="auto"  title="Auto (time-based)">&#9680;</button>
+      <button class="theme-btn" data-mode="dark"  title="Dark mode">&#9790;</button>
+    </div>
+    <div class="footer-dots">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="footer-copy">&copy; {e(m['year'])} &mdash; All rights reserved</div>
+  </footer>"""
+
+
+# ─────────────────────────────────────────────
 # Main generator
 # ─────────────────────────────────────────────
 
@@ -361,16 +404,24 @@ SECTION_RENDERERS = {
 }
 
 
-def nav_links(sections: list) -> str:
+def visible_sections(data: dict) -> list:
+    return [
+        s
+        for s in data.get("sections") or DEFAULT_SECTIONS
+        if s["id"] in SECTION_RENDERERS and not s.get("hidden")
+    ]
+
+
+def nav_links(sections: list, home: str = "") -> str:
     return "\n".join(
-        f'      <a href="#{s["id"]}">{e(s["nav"])}</a>' for s in sections
+        f'      <a href="{home}#{s["id"]}">{e(s["nav"])}</a>' for s in sections
     )
 
 
-def mobile_menu_items(sections: list) -> str:
+def mobile_menu_items(sections: list, home: str = "") -> str:
     items = []
     for i, s in enumerate(sections, 1):
-        href = f'href="#{s["id"]}"'
+        href = f'href="{home}#{s["id"]}"'
         items.append(f"""    <a {href:<18} class="mobile-menu-item">
       <div class="mobile-menu-left"><span class="mobile-menu-num">{i:02d}</span><span class="mobile-menu-label">{e(s["title"])}</span></div>
       <span class="mobile-menu-arrow">&#8595;</span>
@@ -390,11 +441,7 @@ def hero_index(sections: list) -> str:
 
 def generate(data: dict) -> str:
     m = data["meta"]
-    sections = [
-        s
-        for s in data.get("sections") or DEFAULT_SECTIONS
-        if s["id"] in SECTION_RENDERERS and not s.get("hidden")
-    ]
+    sections = visible_sections(data)
     sections_html = "\n\n".join(
         SECTION_RENDERERS[s["id"]](data[s["id"]], f"{i:02d}", e(s["title"]))
         for i, s in enumerate(sections, 1)
@@ -406,27 +453,12 @@ def generate(data: dict) -> str:
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Portfolio &mdash; {e(m['name'])}</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+{FONTS}
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- NAV -->
-  <nav>
-    <a href="#" class="nav-logo">{e(m['initials'])}</a>
-    <div class="nav-links">
-{nav_links(sections)}
-    </div>
-    <button class="nav-hamburger" id="hamburger" aria-label="Toggle menu">
-      <span></span><span></span><span></span>
-    </button>
-  </nav>
-
-  <!-- MOBILE MENU -->
-  <div class="mobile-menu" id="mobileMenu">
-{mobile_menu_items(sections)}
-  </div>
+{navigation(m, sections)}
 
   <!-- HERO -->
   <section id="hero">
@@ -461,19 +493,7 @@ def generate(data: dict) -> str:
 
 {sections_html}
 
-  <!-- FOOTER -->
-  <footer>
-    <div class="footer-name">{e(m['name'])}.</div>
-    <div class="theme-toggle" role="group" aria-label="Colour theme">
-      <button class="theme-btn" data-mode="light" title="Light mode">&#9788;</button>
-      <button class="theme-btn" data-mode="auto"  title="Auto (time-based)">&#9680;</button>
-      <button class="theme-btn" data-mode="dark"  title="Dark mode">&#9790;</button>
-    </div>
-    <div class="footer-dots">
-      <span></span><span></span><span></span><span></span><span></span>
-    </div>
-    <div class="footer-copy">&copy; {e(m['year'])} &mdash; All rights reserved</div>
-  </footer>
+{footer(m)}
 
   <script src="theme.js"></script>
   <script src="main.js" defer></script>
@@ -481,6 +501,81 @@ def generate(data: dict) -> str:
 </html>"""
 
     return html
+
+
+# ─────────────────────────────────────────────
+# 404 page
+# ─────────────────────────────────────────────
+
+
+def page_links(projects: list) -> str:
+    """The main page and every project page on this site, as root-relative links."""
+    links = [("/", "Main page")]
+    for proj in projects:
+        url = proj.get("url", "")
+        if url and url[0] != "#" and ":" not in url and not url.startswith("//"):
+            links.append(("/" + url.lstrip("/"), proj["name"]))
+    return "\n".join(
+        f'        <a href="{e(url)}" class="hero-index-item"><span>{i:02d}</span> {e(name)}</a>'
+        for i, (url, name) in enumerate(links, 1)
+    )
+
+
+def generate_404(data: dict) -> str:
+    """
+    404.html, which GitHub Pages shows for any address that doesn't exist. Every
+    path in it starts with / because it can appear at any folder depth.
+    """
+    m = data["meta"]
+    dots = "".join(
+        '<span class="missing"></span>' if i == 20 else "<span></span>"
+        for i in range(36)
+    )
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Page not found &mdash; {e(m['name'])}</title>
+{FONTS}
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="not-found">
+
+{navigation(m, visible_sections(data), "/")}
+
+  <!-- 404 -->
+  <main id="hero">
+    <div class="hero-left">
+      <div class="hero-dot-grid" aria-hidden="true">{dots}</div>
+      <p class="hero-tag">Page not found</p>
+      <div>
+        <h1 class="hero-name" aria-label="404">4<em>0</em>4</h1>
+        <p class="hero-title">There is no page at this address</p>
+      </div>
+      <p class="missing-path" id="missingPath"></p>
+    </div>
+    <div class="hero-right">
+      <div class="hero-index" role="navigation" aria-label="Pages on this site">
+{page_links(data["projects"])}
+      </div>
+      <p class="hero-bio">
+        It may have moved, or the link may be out of date. One of these pages might be what you were looking for.
+      </p>
+      <div></div>
+    </div>
+  </main>
+
+{footer(m)}
+
+  <script>
+    document.getElementById('missingPath').textContent = location.pathname;
+  </script>
+  <script src="/theme.js"></script>
+  <script src="/main.js" defer></script>
+</body>
+</html>"""
 
 
 # ─────────────────────────────────────────────

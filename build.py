@@ -2,7 +2,7 @@
 """
 build.py — Regenerate the whole site from the JSON files in data/
 
-    data/main.json            -> index.html, cv.tex -> cv.pdf
+    data/main.json            -> index.html, 404.html, cv.tex -> cv.pdf
     data/project_<name>.json  -> pages/project_<name>.html
 
 Usage:
@@ -113,6 +113,7 @@ def main() -> None:
 
     print("Main page")
     write_output(ROOT / "index.html", generate_html.generate(main_data))
+    write_output(ROOT / "404.html", generate_html.generate_404(main_data))
 
     print("Project pages")
     for name, data in projects.items():

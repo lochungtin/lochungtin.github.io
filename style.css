@@ -507,6 +507,48 @@ nav {
   background: var(--mid);
 }
 
+/* ── 404 PAGE ── */
+.not-found .hero-name {
+  font-size: clamp(9rem, 25vw, 24rem);
+  line-height: .8;
+  margin-bottom: 2.5rem;
+}
+
+.not-found .hero-dot-grid .missing {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--black);
+}
+
+.missing-path {
+  font-family: 'DM Mono', monospace;
+  font-size: .78rem;
+  color: var(--mid);
+  overflow-wrap: anywhere;
+}
+
+.not-found .hero-index-item {
+  color: var(--black);
+  text-decoration: none;
+  transition: padding .2s ease;
+}
+
+.not-found .hero-index-item::after {
+  content: '\2192';
+  margin-left: auto;
+  color: var(--mid);
+  transition: color .2s ease;
+}
+
+.not-found .hero-index-item:hover,
+.not-found .hero-index-item:focus-visible {
+  padding-left: .75rem;
+}
+
+.not-found .hero-index-item:hover::after,
+.not-found .hero-index-item:focus-visible::after {
+  color: var(--black);
+}
+
 /* ── SECTION COMMONS ── */
 section {
   border-bottom: var(--line);
@@ -1197,8 +1239,13 @@ footer {
   border-bottom: none;
 }
 
-.pub-grid .pub-card:nth-last-child(-n+3) {
-  border-bottom: none;
+/* Only the cards in the last row of three, which may not be full: the card that
+   starts that row, and those after it */
+@media (min-width: 901px) {
+  .pub-grid .pub-card:nth-child(3n+1):nth-last-child(-n+3),
+  .pub-grid .pub-card:nth-child(3n+1):nth-last-child(-n+3) ~ .pub-card {
+    border-bottom: none;
+  }
 }
 
 .exp-row:last-child {
@@ -1251,6 +1298,26 @@ footer {
 
   .hero-right {
     display: none;
+  }
+
+  /* On the 404 page the links are the point, so keep them on phones */
+  .not-found .hero-left {
+    min-height: 0;
+    gap: 3.5rem;
+  }
+
+  .not-found .hero-dot-grid {
+    gap: 7px;
+  }
+
+  .not-found .hero-name {
+    font-size: clamp(9rem, 48vw, 20rem);
+  }
+
+  .not-found .hero-right {
+    display: flex;
+    gap: 2.5rem;
+    padding: 2rem 1.25rem 0;
   }
 
   /* Section headers */
@@ -1314,10 +1381,6 @@ footer {
   .pub-card {
     border-right: none;
     padding: 1.75rem 1.25rem;
-  }
-
-  .pub-grid .pub-card:nth-last-child(-n+3) {
-    border-bottom: var(--line-thin);
   }
 
   .pub-grid .pub-card:last-child {
