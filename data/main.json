@@ -409,6 +409,12 @@
       "url": "pages/project_puzzle_solver.html"
     },
     {
+      "name": "This Website",
+      "description": "A static site and a CV generated from a folder of JSON files, with a local dashboard to edit them.",
+      "tech": "JavaScript · Python",
+      "url": "pages/project_website.html"
+    },
+    {
       "name": "Project Expedite - Ever Expanding",
       "description": "Puzzle Game Solver - A passion project to mathematically and algorithmically \"solve\" and create solutions for puzzle games.",
       "tech": "Vanilla Python · C++",

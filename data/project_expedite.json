@@ -4,7 +4,7 @@
         "portfolio_url": "../index.html",
         "title_prefix": "Project",
         "title_italic": "Expedite",
-        "number": "06",
+        "number": "07",
         "tagline": "Automating fun, one puzzle game at a time.",
         "status": "Lifelong Passion Project",
         "year": "Since 2022",
@@ -27,8 +27,8 @@
             }
         ],
         "prev_project": {
-            "label": "← Jigsaw Solver",
-            "url": "project_puzzle_solver.html"
+            "label": "← This Website",
+            "url": "project_website.html"
         },
         "next_project": {
             "label": "CoinControl →",

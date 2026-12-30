@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>This Website — CTL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../project.css">
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="../index.html" class="nav-logo">CTL.</a>
+    <div class="nav-links">
+      <a href="../index.html#about">About</a>
+      <a href="../index.html#academics">Academics</a>
+      <a href="../index.html#experience">Experience</a>
+      <a href="../index.html#skills">Skills</a>
+      <a href="../index.html#projects">Projects</a>
+    </div>
+    <button class="nav-hamburger" id="hamburger" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- MOBILE MENU -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#overview" class="mobile-menu-item">
+      <div class="mobile-menu-left"><span class="mobile-menu-num">01</span><span class="mobile-menu-label">Overview</span></div>
+      <span class="mobile-menu-arrow">&#8595;</span>
+    </a>
+    <a href="#problem" class="mobile-menu-item">
+      <div class="mobile-menu-left"><span class="mobile-menu-num">02</span><span class="mobile-menu-label">The Problem</span></div>
+      <span class="mobile-menu-arrow">&#8595;</span>
+    </a>
+    <a href="#data" class="mobile-menu-item">
+      <div class="mobile-menu-left"><span class="mobile-menu-num">03</span><span class="mobile-menu-label">The JSON Files</span></div>
+      <span class="mobile-menu-arrow">&#8595;</span>
+    </a>
+    <a href="#build" class="mobile-menu-item">
+      <div class="mobile-menu-left"><span class="mobile-menu-num">04</span><span class="mobile-menu-label">The Build</span></div>
+      <span class="mobile-menu-arrow">&#8595;</span>
+    </a>
+    <a href="#dashboard" class="mobile-menu-item">
+      <div class="mobile-menu-left"><span class="mobile-menu-num">05</span><span class="mobile-menu-label">The Dashboard</span></div>
+      <span class="mobile-menu-arrow">&#8595;</span>
+    </a>
+    <a href="#challenges" class="mobile-menu-item">
+      <div class="mobile-menu-left"><span class="mobile-menu-num">06</span><span class="mobile-menu-label">Challenges</span></div>
+      <span class="mobile-menu-arrow">&#8595;</span>
+    </a>
+  </div>
+
+  <!-- PROJECT HEADER -->
+  <header class="proj-header">
+    <div class="proj-header-meta">
+      <a href="../index.html#projects" class="proj-back">← All Projects</a>
+      <div class="proj-meta-block">
+        <div class="proj-meta-row">
+          <span class="proj-meta-label">Status</span>
+          <span class="proj-meta-value proj-status-badge">In Progress</span>
+        </div>
+        <div class="proj-meta-row">
+          <span class="proj-meta-label">Year</span>
+          <span class="proj-meta-value">2026</span>
+        </div>
+        <div class="proj-meta-row">
+          <span class="proj-meta-label">Role</span>
+          <span class="proj-meta-value">Solo Developer</span>
+        </div>
+        <div class="proj-meta-row">
+          <span class="proj-meta-label">Stack</span>
+          <span class="proj-meta-value">Python · JavaScript · HTML · CSS · LaTeX</span>
+        </div>
+        <div class="proj-meta-row">
+          <span class="proj-meta-label">Links</span>
+          <div class="proj-link-group"><a href="https://github.com/lochungtin/lochungtin.github.io" class="proj-ext-link" target="_blank" rel="noopener">GitHub ↗</a></div>
+        </div>
+      </div>
+      <div class="proj-dot-cluster">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+    <div class="proj-header-title">
+      <p class="proj-number">06 / Project</p>
+      <h1 class="proj-title">This<br><em>Website</em></h1>
+      <p class="proj-tagline">A static site and a CV generated from a folder of JSON files, with a local dashboard to edit them.</p>
+      <div class="proj-tag-row"><span class="proj-tag">Web Development</span><span class="proj-tag">Static Site Generation</span><span class="proj-tag">Desktop Tooling</span><span class="proj-tag">Python</span><span class="proj-tag">JavaScript</span></div>
+    </div>
+  </header>
+
+  <!-- TABLE OF CONTENTS -->
+  <nav class="proj-toc" id="toc">
+    <button class="proj-toc-toggle" id="tocToggle" aria-label="Toggle contents">
+      <span class="proj-toc-toggle-label">Contents</span>
+      <span class="proj-toc-toggle-arrow">&#8595;</span>
+    </button>
+    <div class="proj-toc-links" id="tocLinks"><a href="#overview" class="proj-toc-item"><span class="proj-toc-num">01</span> Overview</a><a href="#problem" class="proj-toc-item"><span class="proj-toc-num">02</span> The Problem</a><a href="#data" class="proj-toc-item"><span class="proj-toc-num">03</span> The JSON Files</a><a href="#build" class="proj-toc-item"><span class="proj-toc-num">04</span> The Build</a><a href="#dashboard" class="proj-toc-item"><span class="proj-toc-num">05</span> The Dashboard</a><a href="#challenges" class="proj-toc-item"><span class="proj-toc-num">06</span> Challenges</a></div>
+  </nav>
+
+  <!-- BODY -->
+  <main class="proj-body">
+    <aside class="proj-sidebar" id="sidebar">
+      <p class="proj-sidebar-label">On this page</p>
+      <a href="#overview" class="proj-sidebar-link" data-section="overview">Overview</a>
+<a href="#problem" class="proj-sidebar-link" data-section="problem">The Problem</a>
+<a href="#data" class="proj-sidebar-link" data-section="data">The JSON Files</a>
+<a href="#build" class="proj-sidebar-link" data-section="build">The Build</a>
+<a href="#dashboard" class="proj-sidebar-link" data-section="dashboard">The Dashboard</a>
+<a href="#challenges" class="proj-sidebar-link" data-section="challenges">Challenges</a>
+
+    </aside>
+    <article class="proj-article">
+      <section class="proj-section" id="overview">
+        <div class="proj-section-header">
+          <span class="proj-section-num">01</span>
+          <h2 class="proj-section-title">Overview</h2>
+        </div>
+        <div class="proj-content">
+<p class="lead">The page you are reading is a JSON file. So are the main page, the other project pages, the 404 page and the CV. Python scripts turn the files into HTML and LaTeX, and a dashboard that runs on my own computer edits them.</p>
+<p>Visitors never see any of this. GitHub Pages serves plain HTML files, with no database, no framework and no JSON to load. All the work happens before a page is published.</p>
+<div class="proj-callout">
+  <div class="proj-callout-inner" style="grid-template-columns: repeat(3, 1fr);">
+    <div class="proj-stat"><span class="proj-stat-num">1</span><span class="proj-stat-label">JSON file behind the main page, the 404 page and the CV</span></div><div class="proj-stat"><span class="proj-stat-num">10</span><span class="proj-stat-label">Types of block that a project page can be built from</span></div><div class="proj-stat"><span class="proj-stat-num">0</span><span class="proj-stat-label">Packages to install for the generators and the dashboard, beyond Python itself</span></div>
+  </div>
+</div>
+        </div>
+      </section>
+      <section class="proj-section" id="problem">
+        <div class="proj-section-header">
+          <span class="proj-section-num">02</span>
+          <h2 class="proj-section-title">The Problem</h2>
+        </div>
+        <div class="proj-content">
+<p>A portfolio and a CV mostly say the same things in different layouts. Kept as separate documents, they get out of sync after a while. The earlier version of this site was a set of Markdown files shown through Docsify, which gave every page the same plain layout and had no connection to the CV.</p>
+<p>Moving the content into JSON fixed that, and brought a problem of its own. JSON is easy for a script to read and tedious for a person to write. One missing comma breaks the file, long paragraphs sit on a single line, and nothing shows what the page will look like. The dashboard is there so that the files can stay JSON without having to be edited as JSON.</p>
+        </div>
+      </section>
+      <section class="proj-section" id="data">
+        <div class="proj-section-header">
+          <span class="proj-section-num">03</span>
+          <h2 class="proj-section-title">The JSON Files</h2>
+        </div>
+        <div class="proj-content">
+<p>There are two kinds of file. main.json holds everything about me: education, publications, work, skills and the list of projects. Each project page then has a file of its own, and the file&#x27;s name becomes the page&#x27;s address.</p>
+<div class="proj-table-wrap">
+  <table class="proj-table">
+    <thead><tr><th>Source</th><th>Generator</th><th>Output</th></tr></thead>
+    <tbody>
+<tr><td><strong>data/main.json</strong></td><td>generate_html.py</td><td>index.html and 404.html</td></tr>
+<tr><td><strong>data/main.json</strong></td><td>generate_latex.py</td><td>cv.tex, then cv.pdf</td></tr>
+<tr><td><strong>data/project_*.json</strong></td><td>generate_project.py</td><td>pages/project_*.html</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>A project file has two parts. The meta part fills the header, the tags and the links to the previous and next page. The rest is a list of sections, each with a list of blocks. This is the Charcoal page, cut short:</p>
+<div class="proj-code-block">
+  <div class="proj-code-header"><span class="proj-code-lang">JSON</span><span class="proj-code-file">data/project_charcoal.json</span></div>
+  <pre class="proj-code"><code>{
+  &quot;meta&quot;: {
+    &quot;title_prefix&quot;: &quot;Charcoal&quot;,
+    &quot;title_italic&quot;: &quot;ASCII Art&quot;,
+    &quot;tags&quot;: [&quot;Image Processing&quot;, &quot;Web Development&quot;, ...],
+    &quot;next_project&quot;: {
+      &quot;label&quot;: &quot;Deck, Monitor &amp; jobq →&quot;,
+      &quot;url&quot;: &quot;project_deck.html&quot;
+    },
+    ...
+  },
+  &quot;sections&quot;: [
+    {
+      &quot;id&quot;: &quot;overview&quot;,
+      &quot;title&quot;: &quot;Overview&quot;,
+      &quot;blocks&quot;: [
+        { &quot;type&quot;: &quot;paragraph&quot;, &quot;style&quot;: &quot;lead&quot;, &quot;text&quot;: &quot;...&quot; },
+        { &quot;type&quot;: &quot;callout&quot;, &quot;stats&quot;: [...] },
+        { &quot;type&quot;: &quot;gallery&quot;, &quot;title&quot;: &quot;...&quot;, &quot;items&quot;: [...] }
+      ]
+    },
+    ...
+  ]
+}</code></pre>
+</div>
+<p>Blocks hold no HTML. A block says what it is, and at most picks one of a few named styles. Each type has one function that turns it into HTML, so a change to the design is made once and reaches every page at the next build. The contents list, the section numbers and the mobile menu aren&#x27;t written anywhere: they come from the sections.</p>
+<p class="proj-block-title">One file, two readers</p>
+<ul class="proj-list--boxed">
+<li>Shared — education, publications, conferences, work and skills are written once, and appear on both the main page and the CV.</li>
+<li>Shortened — the CV leaves out what a page has room for. It drops the city and country after a university, and lists the highlights of a job without its description.</li>
+<li>Extra — a degree can carry a cv_note, a line that only the CV prints.</li>
+<li>Arranged — a list in main.json sets the order, titles and visibility of the main page&#x27;s sections, and the navigation follows it.</li>
+</ul>
+        </div>
+      </section>
+      <section class="proj-section" id="build">
+        <div class="proj-section-header">
+          <span class="proj-section-num">04</span>
+          <h2 class="proj-section-title">The Build</h2>
+        </div>
+        <div class="proj-content">
+<p>build.py regenerates the whole site with one command. It finds project files by their name, so a new page needs no registration: add the JSON, and the HTML follows. Every file is read before anything is written, so a typo in one of them stops the build with the site untouched.</p>
+<p>The generated files are committed next to their sources, which lets GitHub Pages publish the repository as it is. It also makes Git a check on the generators. After a change to one of them, the diff shows exactly which pages came out differently.</p>
+        </div>
+      </section>
+      <section class="proj-section" id="dashboard">
+        <div class="proj-section-header">
+          <span class="proj-section-num">05</span>
+          <h2 class="proj-section-title">The Dashboard</h2>
+        </div>
+        <div class="proj-content">
+<p>dashboard.py starts a small web server that only listens on this computer, and opens an editor in the browser. The server uses nothing but Python&#x27;s standard library, and the editor is plain JavaScript modules with no build step. Forms are on one side, and the page they produce is on the other.</p>
+<p class="proj-block-title">What it does</p>
+<ul class="proj-list--boxed">
+<li>Edit — every block type has its own form. Sections, blocks and list items can be dragged into place, and undo works across files.</li>
+<li>Preview — the page redraws shortly after each change, at desktop or phone width. Clicking something in it opens the matching field.</li>
+<li>Links — one screen lists every link in the JSON files and reports the ones that are empty, broken or out of order, each with a button to fix it. Renaming a page updates the links to it.</li>
+<li>Images — pictures can be uploaded, replaced and deleted, and the library shows which pages use each one. An image that is still in use can&#x27;t be deleted.</li>
+<li>Reading order — dragging the project pages into a new order rewrites the previous and next links on all of them.</li>
+</ul>
+<p>The dashboard has no templates of its own. The preview sends the unsaved draft to the server, which runs it through the same generators as the build, so what it shows is the page and not an imitation of it. The generators are also reloaded when their code changes, which makes the preview useful for working on the design as well.</p>
+<p class="proj-block-title">From an edit to the live site</p>
+<div class="proj-steps">
+<div class="proj-step"><div class="proj-step-num">1</div><div class="proj-step-body"><strong>Draft</strong><p>Changes stay in the browser. Nothing on disk is touched, however long the editing takes.</p></div></div>
+<div class="proj-step"><div class="proj-step-num">2</div><div class="proj-step-body"><strong>Save</strong><p>The server renders every changed file first, and only then writes the JSON and its pages. An edit that can&#x27;t be turned into a page is refused.</p></div></div>
+<div class="proj-step"><div class="proj-step-num">3</div><div class="proj-step-body"><strong>Check</strong><p>Go Live makes sure that GitHub has no newer commits, rebuilds the whole site with the CV, and lists the files that would be published.</p></div></div>
+<div class="proj-step"><div class="proj-step-num">4</div><div class="proj-step-body"><strong>Publish</strong><p>The chosen files are committed and pushed, and GitHub Pages does the rest. Files that aren&#x27;t part of the site&#x27;s content are listed too, but left out unless they are ticked.</p></div></div>
+</div>
+        </div>
+      </section>
+      <section class="proj-section" id="challenges">
+        <div class="proj-section-header">
+          <span class="proj-section-num">06</span>
+          <h2 class="proj-section-title">Challenges</h2>
+        </div>
+        <div class="proj-content">
+<div class="proj-challenges">
+<div class="proj-challenge"><div class="proj-challenge-header"><span class="proj-challenge-dot"></span><strong>Leaving no fingerprints</strong></div><p>The JSON files aren&#x27;t all formatted alike: main.json indents by two spaces and keeps short lists on one line, while the project files indent by four. Saving them all in one style would bury a one-word edit under hundreds of changed lines. The dashboard tries each style on the old file until one reproduces it exactly, then saves in that style, so the diff shows only the edit.</p></div>
+<div class="proj-challenge"><div class="proj-challenge-header"><span class="proj-challenge-dot"></span><strong>Two editors, one file</strong></div><p>The files can still be edited by hand while the dashboard is open. It remembers a hash of each one, and picks up outside changes when its window regains focus. If a file has changed in both places, saving stops and asks which version to keep.</p></div>
+<div class="proj-challenge"><div class="proj-challenge-header"><span class="proj-challenge-dot"></span><strong>Finding the way back from the page</strong></div><p>The generated HTML holds no trace of the JSON it came from, and adding some would put editor code on the live site. The preview instead walks through the page and the data side by side, pairing each element with its block by position. That is how a click on a paragraph finds its field.</p></div>
+</div>
+        </div>
+      </section>
+
+    </article>
+  </main>
+
+  <footer class="proj-footer">
+    <div class="proj-footer-inner">
+      <a href="../index.html#projects" class="proj-footer-back">← Back to Projects</a>
+      <div class="theme-toggle" role="group" aria-label="Colour theme">
+        <button class="theme-btn" data-mode="light" title="Light mode">&#9788;</button>
+        <button class="theme-btn" data-mode="auto"  title="Auto (time-based)">&#9680;</button>
+        <button class="theme-btn" data-mode="dark"  title="Dark mode">&#9790;</button>
+      </div>
+      <div class="footer-dots">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="proj-footer-nav">
+        <a href="project_puzzle_solver.html" class="proj-footer-sibling">← Jigsaw Solver</a>
+        <a href="project_expedite.html"  class="proj-footer-sibling">Project Expedite →</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../theme.js"></script>
+  <script src="project.js" defer></script>
+</body>
+</html>

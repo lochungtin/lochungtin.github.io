@@ -1,0 +1,238 @@
+{
+    "meta": {
+        "nav_logo": "CTL.",
+        "portfolio_url": "../index.html",
+        "title_prefix": "This",
+        "title_italic": "Website",
+        "number": "06",
+        "tagline": "A static site and a CV generated from a folder of JSON files, with a local dashboard to edit them.",
+        "status": "In Progress",
+        "year": "2026",
+        "role": "Solo Developer",
+        "stack": "Python · JavaScript · HTML · CSS · LaTeX",
+        "tags": [
+            "Web Development",
+            "Static Site Generation",
+            "Desktop Tooling",
+            "Python",
+            "JavaScript"
+        ],
+        "links": [
+            {
+                "label": "GitHub ↗",
+                "url": "https://github.com/lochungtin/lochungtin.github.io"
+            }
+        ],
+        "prev_project": {
+            "label": "← Jigsaw Solver",
+            "url": "project_puzzle_solver.html"
+        },
+        "next_project": {
+            "label": "Project Expedite →",
+            "url": "project_expedite.html"
+        }
+    },
+    "sections": [
+        {
+            "id": "overview",
+            "title": "Overview",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "style": "lead",
+                    "text": "The page you are reading is a JSON file. So are the main page, the other project pages, the 404 page and the CV. Python scripts turn the files into HTML and LaTeX, and a dashboard that runs on my own computer edits them."
+                },
+                {
+                    "type": "paragraph",
+                    "text": "Visitors never see any of this. GitHub Pages serves plain HTML files, with no database, no framework and no JSON to load. All the work happens before a page is published."
+                },
+                {
+                    "type": "callout",
+                    "stats": [
+                        {
+                            "num": "1",
+                            "label": "JSON file behind the main page, the 404 page and the CV"
+                        },
+                        {
+                            "num": "10",
+                            "label": "Types of block that a project page can be built from"
+                        },
+                        {
+                            "num": "0",
+                            "label": "Packages to install for the generators and the dashboard, beyond Python itself"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "problem",
+            "title": "The Problem",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "text": "A portfolio and a CV mostly say the same things in different layouts. Kept as separate documents, they get out of sync after a while. The earlier version of this site was a set of Markdown files shown through Docsify, which gave every page the same plain layout and had no connection to the CV."
+                },
+                {
+                    "type": "paragraph",
+                    "text": "Moving the content into JSON fixed that, and brought a problem of its own. JSON is easy for a script to read and tedious for a person to write. One missing comma breaks the file, long paragraphs sit on a single line, and nothing shows what the page will look like. The dashboard is there so that the files can stay JSON without having to be edited as JSON."
+                }
+            ]
+        },
+        {
+            "id": "data",
+            "title": "The JSON Files",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "text": "There are two kinds of file. main.json holds everything about me: education, publications, work, skills and the list of projects. Each project page then has a file of its own, and the file's name becomes the page's address."
+                },
+                {
+                    "type": "table",
+                    "headers": [
+                        "Source",
+                        "Generator",
+                        "Output"
+                    ],
+                    "rows": [
+                        {
+                            "cells": [
+                                "**data/main.json**",
+                                "generate_html.py",
+                                "index.html and 404.html"
+                            ],
+                            "highlight": false
+                        },
+                        {
+                            "cells": [
+                                "**data/main.json**",
+                                "generate_latex.py",
+                                "cv.tex, then cv.pdf"
+                            ],
+                            "highlight": false
+                        },
+                        {
+                            "cells": [
+                                "**data/project_*.json**",
+                                "generate_project.py",
+                                "pages/project_*.html"
+                            ],
+                            "highlight": false
+                        }
+                    ]
+                },
+                {
+                    "type": "paragraph",
+                    "text": "A project file has two parts. The meta part fills the header, the tags and the links to the previous and next page. The rest is a list of sections, each with a list of blocks. This is the Charcoal page, cut short:"
+                },
+                {
+                    "type": "code",
+                    "lang": "JSON",
+                    "filename": "data/project_charcoal.json",
+                    "code": "{\n  \"meta\": {\n    \"title_prefix\": \"Charcoal\",\n    \"title_italic\": \"ASCII Art\",\n    \"tags\": [\"Image Processing\", \"Web Development\", ...],\n    \"next_project\": {\n      \"label\": \"Deck, Monitor & jobq →\",\n      \"url\": \"project_deck.html\"\n    },\n    ...\n  },\n  \"sections\": [\n    {\n      \"id\": \"overview\",\n      \"title\": \"Overview\",\n      \"blocks\": [\n        { \"type\": \"paragraph\", \"style\": \"lead\", \"text\": \"...\" },\n        { \"type\": \"callout\", \"stats\": [...] },\n        { \"type\": \"gallery\", \"title\": \"...\", \"items\": [...] }\n      ]\n    },\n    ...\n  ]\n}"
+                },
+                {
+                    "type": "paragraph",
+                    "text": "Blocks hold no HTML. A block says what it is, and at most picks one of a few named styles. Each type has one function that turns it into HTML, so a change to the design is made once and reaches every page at the next build. The contents list, the section numbers and the mobile menu aren't written anywhere: they come from the sections."
+                },
+                {
+                    "type": "bullet_list",
+                    "style": "boxed",
+                    "title": "One file, two readers",
+                    "items": [
+                        "Shared — education, publications, conferences, work and skills are written once, and appear on both the main page and the CV.",
+                        "Shortened — the CV leaves out what a page has room for. It drops the city and country after a university, and lists the highlights of a job without its description.",
+                        "Extra — a degree can carry a cv_note, a line that only the CV prints.",
+                        "Arranged — a list in main.json sets the order, titles and visibility of the main page's sections, and the navigation follows it."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "build",
+            "title": "The Build",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "text": "build.py regenerates the whole site with one command. It finds project files by their name, so a new page needs no registration: add the JSON, and the HTML follows. Every file is read before anything is written, so a typo in one of them stops the build with the site untouched."
+                },
+                {
+                    "type": "paragraph",
+                    "text": "The generated files are committed next to their sources, which lets GitHub Pages publish the repository as it is. It also makes Git a check on the generators. After a change to one of them, the diff shows exactly which pages came out differently."
+                }
+            ]
+        },
+        {
+            "id": "dashboard",
+            "title": "The Dashboard",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "text": "dashboard.py starts a small web server that only listens on this computer, and opens an editor in the browser. The server uses nothing but Python's standard library, and the editor is plain JavaScript modules with no build step. Forms are on one side, and the page they produce is on the other."
+                },
+                {
+                    "type": "bullet_list",
+                    "style": "boxed",
+                    "title": "What it does",
+                    "items": [
+                        "Edit — every block type has its own form. Sections, blocks and list items can be dragged into place, and undo works across files.",
+                        "Preview — the page redraws shortly after each change, at desktop or phone width. Clicking something in it opens the matching field.",
+                        "Links — one screen lists every link in the JSON files and reports the ones that are empty, broken or out of order, each with a button to fix it. Renaming a page updates the links to it.",
+                        "Images — pictures can be uploaded, replaced and deleted, and the library shows which pages use each one. An image that is still in use can't be deleted.",
+                        "Reading order — dragging the project pages into a new order rewrites the previous and next links on all of them."
+                    ]
+                },
+                {
+                    "type": "paragraph",
+                    "text": "The dashboard has no templates of its own. The preview sends the unsaved draft to the server, which runs it through the same generators as the build, so what it shows is the page and not an imitation of it. The generators are also reloaded when their code changes, which makes the preview useful for working on the design as well."
+                },
+                {
+                    "type": "numbered_list",
+                    "style": "steps",
+                    "title": "From an edit to the live site",
+                    "items": [
+                        {
+                            "title": "Draft",
+                            "text": "Changes stay in the browser. Nothing on disk is touched, however long the editing takes."
+                        },
+                        {
+                            "title": "Save",
+                            "text": "The server renders every changed file first, and only then writes the JSON and its pages. An edit that can't be turned into a page is refused."
+                        },
+                        {
+                            "title": "Check",
+                            "text": "Go Live makes sure that GitHub has no newer commits, rebuilds the whole site with the CV, and lists the files that would be published."
+                        },
+                        {
+                            "title": "Publish",
+                            "text": "The chosen files are committed and pushed, and GitHub Pages does the rest. Files that aren't part of the site's content are listed too, but left out unless they are ticked."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "challenges",
+            "title": "Challenges",
+            "blocks": [
+                {
+                    "type": "challenges",
+                    "items": [
+                        {
+                            "title": "Leaving no fingerprints",
+                            "text": "The JSON files aren't all formatted alike: main.json indents by two spaces and keeps short lists on one line, while the project files indent by four. Saving them all in one style would bury a one-word edit under hundreds of changed lines. The dashboard tries each style on the old file until one reproduces it exactly, then saves in that style, so the diff shows only the edit."
+                        },
+                        {
+                            "title": "Two editors, one file",
+                            "text": "The files can still be edited by hand while the dashboard is open. It remembers a hash of each one, and picks up outside changes when its window regains focus. If a file has changed in both places, saving stops and asks which version to keep."
+                        },
+                        {
+                            "title": "Finding the way back from the page",
+                            "text": "The generated HTML holds no trace of the JSON it came from, and adding some would put editor code on the live site. The preview instead walks through the page and the data side by side, pairing each element with its block by position. That is how a click on a paragraph finds its field."
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
