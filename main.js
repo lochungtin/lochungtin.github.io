@@ -81,11 +81,39 @@ cardLabel.innerHTML = restingLabel();
 // Name the card under the mouse
 let isAnnouncing = false;
 const nameCard = card => {
-  if (isBusy() || isAnnouncing) return; // the label is in use, see arrange() and announce()
+  // The label can be in use, see arrange(), announce() and the field to type in
+  if (isBusy() || isAnnouncing || document.activeElement === field) return;
   cardLabel.innerHTML = card ? nameOf(card) : restingLabel();
 };
 deck.addEventListener('mouseover', ev => nameCard(ev.target.closest('span:not(.missing)')));
 deck.addEventListener('mouseleave', () => nameCard(null));
+
+// A touch screen has no keys until there is something to type in: this invisible field, which
+// lies over the label there. The label shows what is typed. See moveFor() for what it can be
+const field = document.createElement('input');
+field.className = 'hero-type';
+field.tabIndex = -1;
+field.maxLength = 20;
+Object.entries({ autocomplete: 'off', autocorrect: 'off', autocapitalize: 'characters', spellcheck: 'false' })
+  .forEach(([name, value]) => field.setAttribute(name, value));
+deck.append(field);
+const showTyped = () => { cardLabel.textContent = field.value.trim().toUpperCase() || 'Type a card, like QH'; };
+field.addEventListener('focus', showTyped);
+field.addEventListener('blur', () => {
+  field.value = '';
+  nameCard(null);
+});
+field.addEventListener('keydown', ev => {
+  ev.stopPropagation(); // these are not for the page
+  if (ev.key === 'Enter') field.blur();
+});
+field.addEventListener('input', () => {
+  showTyped();
+  const move = moveFor(field.value.replace(/\s/g, '').toUpperCase());
+  if (!move) return;
+  field.blur();
+  setTimeout(play, 400, move); // once the keyboard is out of the way
+});
 
 // Cards that were found, but not announced yet
 const news = [];
@@ -426,8 +454,8 @@ function riffle() {
 // Click to shuffle, double-click for a faro. A click waits to see if another follows,
 // for longer once there is a run of faros to lose
 let pending = null;
-deck.addEventListener('click', () => {
-  if (isBusy() || due || wasHeld) return;
+deck.addEventListener('click', ev => {
+  if (isBusy() || due || wasHeld || ev.target === field) return;
   if (pending) {
     clearTimeout(pending);
     pending = null;
@@ -542,7 +570,7 @@ function letGo() {
   isHeld = false;
 }
 deck.addEventListener('pointerdown', ev => {
-  if (ev.button || !ev.isPrimary) return;
+  if (ev.button || !ev.isPrimary || ev.target === field) return;
   import('./tricks.js'); // have it ready in time
   wasHeld = false;
   press = { x: ev.clientX, y: ev.clientY, timer: setTimeout(() => {
@@ -564,6 +592,22 @@ addEventListener('pointercancel', letGo);
 addEventListener('blur', letGo);
 deck.addEventListener('contextmenu', ev => { if (isHeld) ev.preventDefault(); }); // phones open it on a hold
 
+/** The move that a text in capitals asks for with its last letters, if any. */
+function moveFor(text) {
+  if (text.endsWith('52')) return () => makeMove('pickup', 'K');
+  if (text.endsWith('SORT')) return () => makeMove('sort', 'J');
+  const [, rank, suit] = text.match(/(10|[2-9AJQK])([SDCH])$/) ?? [];
+  const card = rank && newDeck.find(dot => dot.dataset.rank === rank && suitOf(dot)[0].toUpperCase() === suit);
+  return card && (() => turnOver(card));
+}
+
+/** Start a game of snake. key is the arrow key for the way it goes at first. */
+function startSnake(key) {
+  if (isPlaying() || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (deck.getBoundingClientRect().bottom < 64) return; // it is out of sight, behind the nav
+  bringUp(() => snake(key));
+}
+
 // Typing the name of a card, such as QH or 10s, turns it over. 52 and SORT are special.
 // The left and right arrow keys start a game of snake: up and down are for scrolling
 // until it has begun
@@ -572,22 +616,27 @@ addEventListener('keydown', ev => {
   if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
   if (ev.key.length === 1) {
     typed = (typed + ev.key).toUpperCase().slice(-4);
-    const word = ['52', 'SORT'].find(any => typed.endsWith(any));
-    if (word) {
-      typed = '';
-      play(() => (word === 'SORT' ? makeMove('sort', 'J') : makeMove('pickup', 'K')));
-      return;
-    }
-    const [, rank, suit] = typed.match(/(10|[2-9AJQK])([SDCH])$/) ?? [];
-    if (!rank) return;
+    const move = moveFor(typed);
+    if (!move) return;
     typed = '';
-    const card = newDeck.find(dot => dot.dataset.rank === rank && suitOf(dot)[0].toUpperCase() === suit);
-    play(() => turnOver(card));
-  } else if (['ArrowLeft', 'ArrowRight'].includes(ev.key) && !ev.shiftKey && !isPlaying()
-      && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    if (deck.getBoundingClientRect().bottom < 64) return; // it is out of sight, behind the nav
-    bringUp(() => snake(ev.key));
+    play(move);
+  } else if (['ArrowLeft', 'ArrowRight'].includes(ev.key) && !ev.shiftKey) {
+    startSnake(ev.key);
   }
+});
+
+// On a touch screen that is a swipe to the left or right, on the panel around the dots
+let swipe = null;
+deck.parentElement.addEventListener('pointerdown', ev => {
+  const isSwipe = ev.pointerType !== 'mouse' && ev.isPrimary && !deck.contains(ev.target);
+  swipe = isSwipe ? { x: ev.clientX, y: ev.clientY } : null;
+});
+deck.parentElement.addEventListener('pointermove', ev => {
+  if (!swipe) return;
+  const [x, y] = [ev.clientX - swipe.x, ev.clientY - swipe.y];
+  if (Math.abs(x) < 50 || Math.abs(x) < Math.abs(y) * 2) return;
+  swipe = null;
+  startSnake(x < 0 ? 'ArrowLeft' : 'ArrowRight');
 });
 
 // Left alone for 30 seconds, the dots build a house of cards. It falls down at the first

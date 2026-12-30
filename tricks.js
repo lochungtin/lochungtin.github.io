@@ -340,7 +340,7 @@ export function ace({ deck, dots, arrange, settle, setEnd }) {
       </defs>
       <rect x="1" y="1" width="248" height="348" rx="13"/>
       <g class="ace-index">${index}</g>
-      <g class="ace-index" transform="rotate(180 125 175)">${index}</g>
+      <g class="ace-index" transform="rotate(180)">${index}</g>
       <g class="ace-spade">
         <polygon points="${points(.84)}"/>
         <text x="125" y="186">${document.querySelector('.nav-logo').textContent}</text>

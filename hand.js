@@ -1,7 +1,7 @@
 // The hand in the footer: a spade for each hidden thing that was found, see find() in
 // main.js.
 
-const CARDS = [ // rank, name, hint
+const CARDS = [ // rank, name, hint, and another one for touch screens where that doesn't fit
   ['A', 'Shuffle', 'Click the 52 dots on the main page.'],
   ['2', 'Charlier cut', 'Change the light, then go back up.'],
   ['3', 'Ribbon spread', 'Sweep across the dots.'],
@@ -10,8 +10,8 @@ const CARDS = [ // rank, name, hint
   ['6', 'Perfect faro', 'Click the dots twice.'],
   ['7', 'Seven riffles', 'How many does it take to mix a deck?'],
   ['8', 'Eight faros', 'Keep weaving until the deck is back in order.'],
-  ['9', 'Name a card', 'Type the short name of any card.'],
-  ['10', 'Snake', 'Left or right?'],
+  ['9', 'Name a card', 'Type the short name of any card.', 'Tap the line under the dots, and type a card.'],
+  ['10', 'Snake', 'Left or right?', 'Swipe below the dots. Left or right?'],
   ['J', 'Insertion sort', 'The deck is a mess. Type what it needs.'],
   ['Q', 'House of cards', 'Do nothing for a while.'],
   ['K', '52 pickup', 'Type the size of the deck.'],
@@ -20,6 +20,8 @@ const JOKERS = [ // these join in once all of the above are found
   ['joker1', 'Strip cut', 'Hold on to the deck.'],
   ['joker2', 'Casino shuffle', 'Shuffle like a casino dealer, in five moves.'],
 ];
+
+const isTouch = matchMedia('(hover: none)').matches;
 
 const hand = document.createElement('div');
 hand.className = 'hand';
@@ -50,7 +52,8 @@ export function showHand(found, again) {
   count.innerHTML = `<i class="spade"></i>${found.length}/${cards.length}`;
   count.setAttribute('aria-label', `${found.length} of ${cards.length} hidden cards found`);
   row.style.setProperty('--cards', cards.length);
-  row.replaceChildren(...cards.map(([rank, name, hint]) => {
+  row.replaceChildren(...cards.map(([rank, name, usual, touch = usual]) => {
+    const hint = isTouch ? touch.replace('Click', 'Tap') : usual;
     const isFound = found.includes(rank);
     const [sign, spoken] = rank.startsWith('joker') ? ['★', 'Joker'] : [rank, rank];
     const card = document.createElement('button');

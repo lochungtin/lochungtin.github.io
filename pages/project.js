@@ -71,6 +71,13 @@ document.querySelectorAll('.proj-dot-cluster span').forEach((dot, i) => {
   setTimeout(() => { dot.style.opacity = 1; }, 80);
 });
 
+// ── Without a mouse, the dots turn into their suit when tapped ───────
+addEventListener('pointerdown', ev => {
+  if (ev.pointerType === 'mouse') return;
+  document.querySelector('.proj-dot-cluster .touched')?.classList.remove('touched');
+  ev.target.closest('.proj-dot-cluster span')?.classList.add('touched');
+});
+
 // ── The hand in the footer ───────────────────────────────────────────
 // The cards found so far, see main.js. The dots that celebrate a full hand
 // are on the main page, and do so if they haven't yet

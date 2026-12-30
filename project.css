@@ -1199,8 +1199,21 @@
     padding: 2rem 1.25rem;
   }
 
+  /* One row, with room for a finger around each dot */
   .proj-dot-cluster {
-    display: none;
+    grid-template-columns: repeat(16, 5px);
+    justify-content: space-between;
+    gap: 0;
+    width: 100%;
+    max-width: 20rem;
+  }
+
+  .proj-dot-cluster span::after {
+    inset: -14px -7px;
+  }
+
+  .proj-found-card {
+    top: calc(100% + .7rem);
   }
 
   .proj-title {

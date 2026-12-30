@@ -1,4 +1,4 @@
-// Snake on the 52 dots. main.js loads this when an arrow key is pressed. The snake plays
+// Snake on the 52 dots. main.js loads this for an arrow key or a swipe. The snake plays
 // by itself until it is steered, and again when it is left alone. The edges wrap around.
 
 const COLUMNS = 13;
@@ -117,9 +117,9 @@ export function play(dots, key, say, onEnd) {
   const steerless = autopilot();
   let snake = start(key);
   let food = placeFood(snake);
-  let turns = []; // arrow keys that are yet to be followed
+  let turns = []; // that are yet to be followed
   let heading = HEADINGS[key];
-  let steered = -Infinity; // when the player last pressed one
+  let steered = -Infinity; // when the player last made one
   let hungry = 0; // moves since it last ate
 
   const draw = () => {
@@ -131,13 +131,45 @@ export function play(dots, key, say, onEnd) {
     say(`Snake ${snake.length}/${CELLS}`);
   };
 
+  const follow = key => {
+    steered = performance.now();
+    if (turns.length < 3) turns.push(HEADINGS[key]);
+  };
+
   const steer = ev => {
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
     if (ev.key === 'Escape') end();
     if (!HEADINGS[ev.key]) return;
     ev.preventDefault(); // no scrolling
-    steered = performance.now();
-    if (turns.length < 3) turns.push(HEADINGS[ev.key]);
+    follow(ev.key);
+  };
+
+  // On a touch screen it goes where the finger goes, and a tap ends the game
+  const finger = { isUsed: false, last: null }; // last is where it made a turn, and which way
+  const touch = {
+    pointerdown(ev) {
+      if (ev.pointerType !== 'mouse' && ev.isPrimary) finger.last = { x: ev.clientX, y: ev.clientY, way: null };
+    },
+    pointermove(ev) {
+      if (ev.pointerType === 'mouse' || !ev.isPrimary) return;
+      const { clientX: x, clientY: y } = ev;
+      finger.last ??= { x, y, way: key }; // still the swipe that started the game
+      const [right, down] = [x - finger.last.x, y - finger.last.y];
+      if (Math.max(Math.abs(right), Math.abs(down)) < 20) return;
+      const way = Math.abs(right) > Math.abs(down)
+        ? (right < 0 ? 'ArrowLeft' : 'ArrowRight')
+        : (down < 0 ? 'ArrowUp' : 'ArrowDown');
+      if (way !== finger.last.way) follow(way);
+      finger.isUsed = true;
+      finger.last = { x, y, way };
+    },
+    pointerup() {
+      if (finger.last && !finger.last.way) end();
+      finger.last = null;
+    },
+    touchmove(ev) {
+      if (ev.cancelable) ev.preventDefault(); // no scrolling
+    },
   };
 
   const tick = () => {
@@ -147,7 +179,9 @@ export function play(dots, key, say, onEnd) {
       const turn = turns.shift();
       if (turn && step(snake[0], turn) !== snake[1]) heading = turn; // it can't turn back on itself
       next = step(snake[0], heading);
-    } else {
+    }
+    // Swipes are slower than keys, so with those it only crashes when there is no way out
+    if (!byHand || (finger.isUsed && !move(snake, next, food))) {
       turns = [];
       next = steerless(snake, food);
       heading = Object.values(HEADINGS).find(way => step(snake[0], way) === next);
@@ -165,6 +199,7 @@ export function play(dots, key, say, onEnd) {
   const end = result => {
     clearTimeout(timer);
     removeEventListener('keydown', steer);
+    Object.entries(touch).forEach(([type, listener]) => removeEventListener(type, listener));
     board.classList.remove('playing');
     dots.forEach(dot => dot.classList.remove('snake', 'snake-head', 'food'));
     onEnd(result);
@@ -172,6 +207,7 @@ export function play(dots, key, say, onEnd) {
 
   let timer = setTimeout(tick, 400);
   addEventListener('keydown', steer);
+  Object.entries(touch).forEach(([type, listener]) => addEventListener(type, listener, { passive: false }));
   board.classList.add('playing');
   draw();
   return end;

@@ -87,6 +87,7 @@
 .subsection-label:hover::before,
 .skill-dot-item:hover::before,
 .proj-dot-cluster span:hover::before,
+.proj-dot-cluster .touched::before,
 .proj-figure-icon span:hover::before,
 .proj-challenge:hover .proj-challenge-dot,
 .proj-list--boxed li:hover::before,
@@ -761,6 +762,7 @@ nav {
   justify-content: space-between;
   position: relative;
   overflow: hidden;
+  touch-action: pan-y pinch-zoom; /* swipes to the side are for the cards, and so are double taps */
 }
 
 .hero-dot-grid {
@@ -774,7 +776,6 @@ nav {
   -webkit-user-select: none; /* Safari, where holding the dots would select the label */
   user-select: none;
   -webkit-touch-callout: none;
-  touch-action: pan-y pinch-zoom; /* no zoom on a double tap, and sweeps are for the cards */
 }
 
 .hero-dot-grid.dealing {
@@ -844,6 +845,7 @@ nav {
   stroke-width: 1;
 }
 
+/* Everything turns around the middle of the card, also the index in the other corner */
 .ace g {
   transform-origin: 125px 175px;
 }
@@ -895,6 +897,26 @@ nav {
   height: 11px;
   background: currentColor;
   clip-path: var(--suit);
+}
+
+/* Lies over that on touch screens. Tapping it opens the keyboard, see main.js */
+.hero-type {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: -14px;
+  width: calc(100% + 28px);
+  height: 34px;
+  opacity: 0;
+  font-size: 16px; /* iPhones zoom in on anything smaller */
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+@media (hover: none) {
+  .hero-type {
+    display: block;
+  }
 }
 
 .hero-tag {
@@ -1819,6 +1841,17 @@ footer {
 
   .hero-card {
     top: calc(100% + .5rem);
+  }
+
+  /* Snake needs a bigger board. It shrinks at once, since the next move measures the dots */
+  .hero-dot-grid.playing {
+    scale: 1.8;
+    transform-origin: top right;
+    transition: scale .3s ease;
+  }
+
+  .hero-left:has(.playing) .hero-tag {
+    opacity: 0;
   }
 
   .hero-name {
