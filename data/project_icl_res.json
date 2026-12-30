@@ -130,7 +130,7 @@
                 },
                 {
                     "type": "image",
-                    "src": "",
+                    "src": "../img/icl_res/architecture.png",
                     "alt": "The Proposed Model — Dataset feeds into 9 VQ-UNet models (Label 1–9), each producing a segmentation mask. Masks pass through the Blob Analysis Function to produce Numeric Feature Arrays, which are concatenated and fed to a Random Forest Classifier outputting Benign or Malignant.",
                     "label": "Fig. 1",
                     "caption": "Architecture of the proposed pipeline. Nine independently trained VQ-UNet segmentation models produce per-label masks; blob analysis extracts 28 geometric features per label; a random forest classifier outputs the final diagnosis."

@@ -174,7 +174,7 @@
 <div class="proj-step"><div class="proj-step-num">5</div><div class="proj-step-body"><strong>Random Forest Classification</strong><p>The 252-dimensional feature vector served as the input to a random forest classifier trained to output a binary diagnosis: benign or malignant. The classifier&#x27;s inherent feature selection and ensemble averaging provided robustness to individual segmentation errors. Its performance was benchmarked against two ResNet baselines and the state-of-the-art ODS radiomics model.</p></div></div>
 </div>
 <div class="proj-image">
-  <div class="proj-figure-placeholder"><div class="proj-figure-icon"><span></span><span></span><span></span><span></span></div><p class="proj-figure-caption-text">The Proposed Model — Dataset feeds into 9 VQ-UNet models (Label 1–9), each producing a segmentation mask. Masks pass through the Blob Analysis Function to produce Numeric Feature Arrays, which are concatenated and fed to a Random Forest Classifier outputting Benign or Malignant.</p></div>
+  <img src="../img/icl_res/architecture.png" alt="The Proposed Model — Dataset feeds into 9 VQ-UNet models (Label 1–9), each producing a segmentation mask. Masks pass through the Blob Analysis Function to produce Numeric Feature Arrays, which are concatenated and fed to a Random Forest Classifier outputting Benign or Malignant.">
   <p class="proj-image-caption"><strong>Fig. 1</strong> — Architecture of the proposed pipeline. Nine independently trained VQ-UNet segmentation models produce per-label masks; blob analysis extracts 28 geometric features per label; a random forest classifier outputs the final diagnosis.</p>
 </div>
         </div>

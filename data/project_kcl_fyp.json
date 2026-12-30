@@ -276,7 +276,7 @@
                 },
                 {
                     "type": "image",
-                    "src": "",
+                    "src": "../img/kcl_fyp/pacman.png",
                     "alt": "Ghost pathfinding visualisation — A* routes shown as coloured lines from each ghost to Pacman",
                     "label": "Fig. 1",
                     "caption": "Ghost pathfinding on the reduced 13×15 grid. Coloured lines trace each ghost's A* route to its target tile, recalculated every timestep."
