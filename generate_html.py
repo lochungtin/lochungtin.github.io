@@ -152,9 +152,11 @@ def project_rows(projects: list) -> str:
         external = proj["url"].startswith(("http://", "https://", "mailto:"))
         target = ' target="_blank" rel="noopener"' if external else ""
         arrow = "&#8599;" if external else "&#8594;"
+        # On hover the number turns into the card at that place in a new deck
+        rank, suit = NEW_DECK[(i - 1) % 52]
         rows.append(f"""
       <a href="{e(proj['url'])}"{target} class="project-row">
-        <span class="project-num">{i:02d}</span>
+        <span class="project-num {suit}" data-rank="{rank}">{i:02d}</span>
         <div class="project-main">
           <span class="project-name">{e(proj['name'])}</span>
           <span class="project-sub">{e(proj['description'])}</span>
@@ -181,7 +183,7 @@ def navigation(m: dict, sections: list, home: str = "") -> str:
     """Top bar and mobile menu. home is where the main page is, if not this page."""
     return f"""  <!-- NAV -->
   <nav>
-    <a href="{home or '#'}" class="nav-logo">{e(m['initials'])}</a>
+    <a href="{home or '#'}" class="nav-logo" data-text="{e(m['initials'])}">{e(m['initials'])}</a>
     <div class="nav-links">
 {nav_links(sections, home)}
     </div>
@@ -196,6 +198,56 @@ def navigation(m: dict, sections: list, home: str = "") -> str:
   </div>"""
 
 
+# The order of a newly opened pack: spades and diamonds up, clubs and hearts down
+RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
+NEW_DECK = [
+    (rank, suit)
+    for suit, ranks in [
+        ("spade", RANKS),
+        ("diamond", RANKS),
+        ("club", RANKS[::-1]),
+        ("heart", RANKS[::-1]),
+    ]
+    for rank in ranks
+]
+SYMBOLS = {"spade": "♠", "diamond": "♦", "club": "♣", "heart": "♥"}
+
+MISSING = ("4", "heart")  # the card that the 404 page can't find
+
+
+def deck(missing: tuple[str, str] | None = None) -> str:
+    """
+    The dots at the top of the page: one for each playing card, a row per suit.
+    main.js names the card under the mouse, and shuffles them. missing is a card
+    to leave as an empty ring.
+    """
+    dots = [
+        f'<span class="{suit}{" missing" * ((rank, suit) == missing)}" data-rank="{rank}"></span>'
+        for rank, suit in NEW_DECK
+    ]
+    rows = "\n".join("        " + "".join(dots[i : i + 13]) for i in range(0, 52, 13))
+    label = f'{missing[0]}<i class="{missing[1]}"></i> is missing' if missing else ""
+    return f"""<div class="hero-dot-grid" aria-hidden="true">
+{rows}
+        <p class="hero-card">{label}</p>
+      </div>"""
+
+
+def source_note() -> str:
+    """For anyone reading the page source."""
+    rank, suit = MISSING
+    symbol = SYMBOLS[suit]
+    return f"""<!--
+  ┌─────────┐
+  │ {rank:<2}      │
+  │ {symbol}       │   Pick a card, any card.
+  │         │   Not this one, though. It is missing from /404, and
+  │       {symbol} │   was last seen among the dots of one of the projects.
+  │      {rank:>2} │   Double-click the dots for a perfect faro.
+  └─────────┘   Eight of them bring a deck back to where it began.
+-->"""
+
+
 def footer(m: dict) -> str:
     return f"""  <!-- FOOTER -->
   <footer>
@@ -206,7 +258,7 @@ def footer(m: dict) -> str:
       <button class="theme-btn" data-mode="dark"  title="Dark mode">&#9790;</button>
     </div>
     <div class="footer-dots">
-      <span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span>
     </div>
     <div class="footer-copy">&copy; {e(m['year'])} &mdash; All rights reserved</div>
   </footer>"""
@@ -448,6 +500,7 @@ def generate(data: dict) -> str:
     )
 
     html = f"""<!DOCTYPE html>
+{source_note()}
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -463,14 +516,7 @@ def generate(data: dict) -> str:
   <!-- HERO -->
   <section id="hero">
     <div class="hero-left">
-      <div class="hero-dot-grid">
-        <span></span><span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span><span></span>
-      </div>
+      {deck()}
       <div>
         <p class="hero-tag">Portfolio &mdash; {e(m['year'])}</p>
       </div>
@@ -527,10 +573,6 @@ def generate_404(data: dict) -> str:
     path in it starts with / because it can appear at any folder depth.
     """
     m = data["meta"]
-    dots = "".join(
-        '<span class="missing"></span>' if i == 20 else "<span></span>"
-        for i in range(36)
-    )
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -548,11 +590,11 @@ def generate_404(data: dict) -> str:
   <!-- 404 -->
   <main id="hero">
     <div class="hero-left">
-      <div class="hero-dot-grid" aria-hidden="true">{dots}</div>
+      {deck(MISSING)}
       <p class="hero-tag">Page not found</p>
       <div>
         <h1 class="hero-name" aria-label="404">4<em>0</em>4</h1>
-        <p class="hero-title">There is no page at this address</p>
+        <p class="hero-title">This page isn't in the deck</p>
       </div>
       <p class="missing-path" id="missingPath"></p>
     </div>

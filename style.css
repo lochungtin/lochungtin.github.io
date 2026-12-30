@@ -14,6 +14,254 @@
   --line-thin: 1px solid #0a0a0a;
 }
 
+/* ── PLAYING CARDS ──
+   The small dots around the site turn into spades on hover, except the 52 at
+   the top, which turn into their own suits. The footer shows all four, in the
+   order of a new deck. Every shape is a polygon of 48 points, clockwise from
+   the top, so any of them can morph into any other. The 1px shadows fill the
+   slivers left when a box snaps to whole pixels and its clip-path doesn't. */
+:root {
+  --dot: polygon(
+    50% 0%, 56.5% 0.4%, 62.9% 1.7%, 69.1% 3.8%, 75% 6.7%, 80.4% 10.3%, 85.4% 14.6%, 89.7% 19.6%,
+    93.3% 25%, 96.2% 30.9%, 98.3% 37.1%, 99.6% 43.5%, 100% 50%, 99.6% 56.5%, 98.3% 62.9%, 96.2%
+    69.1%, 93.3% 75%, 89.7% 80.4%, 85.4% 85.4%, 80.4% 89.7%, 75% 93.3%, 69.1% 96.2%, 62.9%
+    98.3%, 56.5% 99.6%, 50% 100%, 43.5% 99.6%, 37.1% 98.3%, 30.9% 96.2%, 25% 93.3%, 19.6% 89.7%,
+    14.6% 85.4%, 10.3% 80.4%, 6.7% 75%, 3.8% 69.1%, 1.7% 62.9%, 0.4% 56.5%, 0% 50%, 0.4% 43.5%,
+    1.7% 37.1%, 3.8% 30.9%, 6.7% 25%, 10.3% 19.6%, 14.6% 14.6%, 19.6% 10.3%, 25% 6.7%, 30.9%
+    3.8%, 37.1% 1.7%, 43.5% 0.4%);
+  --spade: polygon(
+    50% 0%, 53% 5.9%, 57.6% 11.6%, 63.2% 17.3%, 69.6% 23%, 76.1% 28.8%, 82.5% 34.7%, 88.2%
+    40.9%, 92.8% 47.5%, 95.9% 54.5%, 97% 62%, 95.1% 71.3%, 90.1% 78.2%, 83.1% 82.5%, 75% 84%,
+    66.4% 82.7%, 59.2% 79%, 54% 73%, 55.5% 82.4%, 58.5% 89.9%, 63% 95.6%, 69% 100%, 62.7% 100%,
+    56.3% 100%, 50% 100%, 43.7% 100%, 37.3% 100%, 31% 100%, 37% 95.6%, 41.5% 89.9%, 44.5% 82.4%,
+    46% 73%, 40.8% 79%, 33.6% 82.7%, 25% 84%, 16.9% 82.5%, 9.9% 78.2%, 4.9% 71.3%, 3% 62%, 4.1%
+    54.5%, 7.2% 47.5%, 11.8% 40.9%, 17.5% 34.7%, 23.9% 28.8%, 30.4% 23%, 36.8% 17.3%, 42.4%
+    11.6%, 47% 5.9%);
+  --heart: polygon(
+    50% 24%, 53.1% 16.5%, 57.3% 10.9%, 62.4% 7%, 68% 4.7%, 74% 4%, 81.1% 5%, 87.1% 7.7%, 92.1%
+    12%, 95.9% 17.6%, 98.2% 24.4%, 99% 32%, 98.4% 37.9%, 96.8% 43.5%, 94.3% 48.9%, 91.1% 54.1%,
+    87.2% 59.2%, 82.8% 64.2%, 78.1% 69.1%, 73.2% 73.9%, 68.1% 78.8%, 63.2% 83.7%, 58.4% 88.7%,
+    54% 93.8%, 50% 99%, 46% 93.8%, 41.6% 88.7%, 36.8% 83.7%, 31.9% 78.8%, 26.8% 73.9%, 21.9%
+    69.1%, 17.2% 64.2%, 12.8% 59.2%, 8.9% 54.1%, 5.7% 48.9%, 3.2% 43.5%, 1.6% 37.9%, 1% 32%,
+    1.8% 24.4%, 4.1% 17.6%, 7.9% 12%, 12.9% 7.7%, 18.9% 5%, 26% 4%, 32% 4.7%, 37.6% 7%, 42.7%
+    10.9%, 46.9% 16.5%);
+  --diamond: polygon(
+    50% 0%, 52.6% 4.5%, 55.4% 9.1%, 58.3% 13.6%, 61.4% 18.1%, 64.6% 22.5%, 67.9% 26.9%, 71.2%
+    31.1%, 74.6% 35.3%, 78% 39.2%, 81.4% 43%, 84.7% 46.6%, 88% 50%, 84.7% 53.4%, 81.4% 57%, 78%
+    60.8%, 74.6% 64.7%, 71.2% 68.9%, 67.9% 73.1%, 64.6% 77.5%, 61.4% 81.9%, 58.3% 86.4%, 55.4%
+    90.9%, 52.6% 95.5%, 50% 100%, 47.4% 95.5%, 44.6% 90.9%, 41.7% 86.4%, 38.6% 81.9%, 35.4%
+    77.5%, 32.1% 73.1%, 28.8% 68.9%, 25.4% 64.7%, 22% 60.8%, 18.6% 57%, 15.3% 53.4%, 12% 50%,
+    15.3% 46.6%, 18.6% 43%, 22% 39.2%, 25.4% 35.3%, 28.8% 31.1%, 32.1% 26.9%, 35.4% 22.5%, 38.6%
+    18.1%, 41.7% 13.6%, 44.6% 9.1%, 47.4% 4.5%);
+  --club: polygon(
+    50% 0.5%, 59.1% 2.3%, 66.8% 7.6%, 71.9% 15.4%, 73.5% 24.6%, 71.4% 33.6%, 80.2% 34.3%, 88.1%
+    38.2%, 94% 44.7%, 97.2% 53%, 97% 61.8%, 93.6% 69.9%, 87.5% 76.2%, 79.5% 79.9%, 70.7% 80.3%,
+    62.3% 77.4%, 55.6% 71.7%, 54% 73%, 55.5% 82.4%, 58.5% 89.9%, 63% 95.6%, 69% 100%, 62.7%
+    100%, 56.3% 100%, 50% 100%, 43.7% 100%, 37.3% 100%, 31% 100%, 37% 95.6%, 41.5% 89.9%, 44.5%
+    82.4%, 46% 73%, 44.4% 71.7%, 37.7% 77.4%, 29.3% 80.3%, 20.5% 79.9%, 12.5% 76.2%, 6.4% 69.9%,
+    3% 61.8%, 2.8% 53%, 6% 44.7%, 11.9% 38.2%, 19.8% 34.3%, 28.6% 33.6%, 26.5% 24.6%, 28.1%
+    15.4%, 33.2% 7.6%, 40.9% 2.3%);
+}
+
+.hero-dot-grid span::before,
+.section-dots span::before,
+.subsection-label::before,
+.skill-dot-item::before,
+.proj-dot-cluster span::before,
+.proj-figure-icon span::before,
+.proj-challenge-dot,
+.proj-list--boxed li::before,
+.ww-dot-cluster span::before {
+  clip-path: var(--dot);
+  box-shadow: 0 0 0 1px var(--black);
+  transition: clip-path .5s ease, scale .5s ease, opacity .5s ease, background-size .5s ease;
+}
+
+.hero-dot-grid span:hover::before,
+.hero-dot-grid .turned::before,
+.hero-dot-grid .food::before,
+.hero-dot-grid .face::before,
+.section-dots span:hover::before,
+.subsection-label:hover::before,
+.skill-dot-item:hover::before,
+.proj-dot-cluster span:hover::before,
+.proj-figure-icon span:hover::before,
+.proj-challenge:hover .proj-challenge-dot,
+.proj-list--boxed li:hover::before,
+.ww-dot-cluster span:hover::before {
+  clip-path: var(--suit, var(--spade));
+  scale: var(--grow);
+  transition-duration: .2s;
+}
+
+/* In a group of dots each one reacts by itself, so extend its hover area
+   to meet its neighbours'                                                */
+.hero-dot-grid span,
+.section-dots span,
+.proj-dot-cluster span,
+.proj-figure-icon span,
+.ww-dot-cluster span {
+  position: relative;
+  display: block;
+}
+
+.hero-dot-grid span::before,
+.section-dots span::before,
+.proj-dot-cluster span::before,
+.proj-figure-icon span::before,
+.ww-dot-cluster span::before {
+  content: '';
+  display: block;
+  height: 100%;
+  background: var(--black);
+}
+
+.hero-dot-grid span::after,
+.section-dots span::after,
+.proj-dot-cluster span::after,
+.proj-figure-icon span::after,
+.ww-dot-cluster span::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--reach, 4.5px) * -1);
+}
+
+.spade {
+  --suit: var(--spade);
+}
+
+.diamond {
+  --suit: var(--diamond);
+}
+
+.club {
+  --suit: var(--club);
+}
+
+.heart {
+  --suit: var(--heart);
+}
+
+/* The suits in the footer open into a fan. The padding only makes them easier to hit */
+.footer-dots,
+.ww-footer-dots {
+  padding: 10px;
+  margin: -10px;
+}
+
+.footer-dots span,
+.ww-footer-dots span {
+  --turn: -24deg;
+  width: 12px;
+  height: 12px;
+  background: var(--black);
+  box-shadow: 0 0 0 1px var(--black);
+  clip-path: var(--spade);
+  transform-origin: 50% 36px;
+  transition: transform .4s cubic-bezier(.3, 1.5, .5, 1);
+}
+
+.footer-dots span:nth-child(2),
+.ww-footer-dots span:nth-child(2) {
+  --turn: -8deg;
+  clip-path: var(--diamond);
+}
+
+.footer-dots span:nth-child(3),
+.ww-footer-dots span:nth-child(3) {
+  --turn: 8deg;
+  clip-path: var(--club);
+}
+
+.footer-dots span:nth-child(4),
+.ww-footer-dots span:nth-child(4) {
+  --turn: 24deg;
+  clip-path: var(--heart);
+}
+
+.footer-dots:hover span,
+.ww-footer-dots:hover span {
+  transform: rotate(var(--turn));
+}
+
+/* The spades that were found so far, see hand.js */
+.hand {
+  position: relative;
+  font-family: 'DM Mono', monospace;
+  font-size: .72rem;
+}
+
+.hand button {
+  font: inherit;
+  color: var(--black);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.hand-count {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .5rem 0;
+}
+
+.hand-count i {
+  width: 10px;
+  height: 10px;
+  background: currentColor;
+  clip-path: var(--suit);
+}
+
+.hand-cards {
+  position: absolute;
+  bottom: calc(100% + .5rem);
+  left: 50%;
+  translate: -50% 0;
+  z-index: 1;
+  padding: .75rem 1rem;
+  background: var(--white);
+  border: var(--line);
+}
+
+.hand-row {
+  display: flex;
+}
+
+.hand-row button {
+  width: 21px;
+  height: 28px;
+  padding: 0;
+  font-size: .85rem;
+}
+
+/* A dot for every card that is still hidden */
+.hand-row button:empty::before {
+  content: '';
+  display: block;
+  width: 6px;
+  height: 6px;
+  margin: auto;
+  background: var(--mid);
+  clip-path: var(--dot);
+}
+
+.hand-row button:empty:is(:hover, :focus-visible)::before {
+  background: var(--black);
+}
+
+.hand-note {
+  min-height: 2.8em;
+  margin-top: .4rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.hand-note button {
+  padding: 0;
+  text-decoration: underline;
+}
+
 /* ── DARK MODE VARIABLES ── */
 /*
    Light hierarchy (bright → dark):  #f5f5f0 bg · #0a0a0a text · #888 mid · #555 muted · #ddd ghost
@@ -209,6 +457,7 @@ html[data-theme="dark"] .exp-highlight {
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 64px; /* links to a section stop below the nav */
   overflow-x: hidden;
 }
 
@@ -217,6 +466,7 @@ body {
   color: var(--black);
   font-family: 'Syne', sans-serif;
   overflow-x: hidden;
+  overflow-x: clip; /* unlike hidden, this lets the project sidebar stick */
 }
 
 /* ── NAV ── */
@@ -238,9 +488,35 @@ nav {
 .nav-logo {
   font-family: 'Bebas Neue', sans-serif;
   font-size: 1.6rem;
+  line-height: 1.2;
   letter-spacing: .08em;
   text-decoration: none;
   color: var(--black);
+  position: relative;
+  padding: .5em 0;
+  transition: translate .4s ease;
+}
+
+/* A second copy swings out below it, upside down, like the figure on a court card */
+.nav-logo::after {
+  content: attr(data-text);
+  content: attr(data-text) / '';
+  position: absolute;
+  inset: 0;
+  padding: inherit;
+  opacity: 0;
+  transform-origin: calc(50% - .04em) 1.5em;
+  transition: transform .4s ease, opacity .1s ease .3s;
+}
+
+.nav-logo:hover {
+  translate: 0 -.4em;
+}
+
+.nav-logo:hover::after {
+  opacity: 1;
+  transform: rotate(180deg);
+  transition-delay: 0s;
 }
 
 .nav-links {
@@ -403,16 +679,81 @@ nav {
   top: 2rem;
   right: 2rem;
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  grid-template-columns: repeat(13, 1fr); /* 52 dots: 13 ranks by 4 suits */
   gap: 10px;
+  cursor: pointer;
+  user-select: none;
+  touch-action: pan-y pinch-zoom; /* no zoom on a double tap, and sweeps are for the cards */
+}
+
+.hero-dot-grid.dealing {
+  pointer-events: none;
 }
 
 .hero-dot-grid span {
+  --grow: 2.5;
+  --reach: 5px;
   width: 6px;
   height: 6px;
-  border-radius: 50%;
+}
+
+/* A card that was called by name. It is on top, so its neighbours can't cover it */
+.hero-dot-grid .turned {
+  --grow: 3.5;
+  z-index: 1;
+}
+
+/* On the floor in a game of 52 pickup, where touching a card picks it up */
+.hero-dot-grid.scattered span {
+  pointer-events: auto;
+}
+
+/* All thirteen spades were found */
+.hero-dot-grid.full-suit span::before {
+  clip-path: var(--spade);
+  scale: 1.9;
+}
+
+/* A game of snake. The food is the next card to pick up */
+.hero-dot-grid.playing span::before {
+  opacity: .2;
+  transition-duration: .12s;
+}
+
+.hero-dot-grid.playing .snake::before,
+.hero-dot-grid.playing .food::before {
   background: var(--black);
-  display: block;
+  opacity: 1;
+}
+
+.hero-dot-grid .snake::before {
+  scale: 1.5;
+}
+
+.hero-dot-grid .snake-head::before {
+  scale: 2.1;
+}
+
+/* Names the card under the mouse */
+.hero-card {
+  position: absolute;
+  top: calc(100% + .75rem);
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+  font-family: 'DM Mono', monospace;
+  font-size: .78rem;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.hero-card i {
+  width: 11px;
+  height: 11px;
+  background: currentColor;
+  clip-path: var(--suit);
 }
 
 .hero-tag {
@@ -514,9 +855,14 @@ nav {
   margin-bottom: 2.5rem;
 }
 
-.not-found .hero-dot-grid .missing {
-  background: none;
-  box-shadow: inset 0 0 0 1px var(--black);
+.hero-dot-grid .missing::before {
+  background: radial-gradient(closest-side, var(--white) 90%, transparent) center / calc(100% - 2px) calc(100% - 2px) no-repeat var(--black);
+}
+
+.hero-dot-grid .missing:hover::before,
+.hero-dot-grid .missing.turned::before {
+  background-size: 0 0;
+  opacity: .3;
 }
 
 .missing-path {
@@ -588,15 +934,18 @@ section {
 }
 
 .section-dots span {
+  --grow: 1.75;
   width: 8px;
   height: 8px;
-  border-radius: 50%;
-  background: var(--black);
 }
 
-.section-dots span:nth-child(2) {
-  background: transparent;
-  border: 2px solid var(--black);
+/* A ring, whose hole closes as it turns into a spade */
+.section-dots span:nth-child(2)::before {
+  background: radial-gradient(closest-side, var(--white) 90%, transparent) center / 4px 4px no-repeat var(--black);
+}
+
+.section-dots span:nth-child(2):hover::before {
+  background-size: 0 0;
 }
 
 /* ── ABOUT ── */
@@ -702,10 +1051,10 @@ section {
 }
 
 .subsection-label::before {
+  --grow: 1.5;
   content: '';
   width: 10px;
   height: 10px;
-  border-radius: 50%;
   background: var(--black);
   flex-shrink: 0;
 }
@@ -897,6 +1246,27 @@ a.pub-card:hover .pub-arrow {
   color: var(--mid);
 }
 
+/* The number turns into a card: 01 is the ace of spades */
+.project-row:is(:hover, :focus-visible) .project-num {
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+  font-size: 0;
+}
+
+.project-row:is(:hover, :focus-visible) .project-num::before {
+  content: attr(data-rank);
+  font-size: .72rem;
+}
+
+.project-row:is(:hover, :focus-visible) .project-num::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: currentColor;
+  clip-path: var(--suit);
+}
+
 .project-main {
   display: flex;
   flex-direction: column;
@@ -962,13 +1332,6 @@ footer {
 .footer-dots {
   display: flex;
   gap: 6px;
-}
-
-.footer-dots span {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--black);
 }
 
 /* ── DECORATIVE LINES ── */
@@ -1222,11 +1585,12 @@ footer {
 }
 
 .skill-dot-item::before {
+  --grow: 2.4;
   content: '';
   width: 5px;
   height: 5px;
-  border-radius: 50%;
   background: currentColor;
+  box-shadow: 0 0 0 1px currentColor;
   flex-shrink: 0;
 }
 
@@ -1292,6 +1656,29 @@ footer {
     padding: 3rem 1.25rem;
   }
 
+  .hero-dot-grid {
+    right: 1.25rem;
+    gap: 4px;
+  }
+
+  .hero-dot-grid span {
+    --grow: 2.2;
+    --reach: 2px;
+    width: 5px;
+    height: 5px;
+  }
+
+  /* The dots are small here, so they can also be touched next to them */
+  .hero-dot-grid::before {
+    content: '';
+    position: absolute;
+    inset: -14px;
+  }
+
+  .hero-card {
+    top: calc(100% + .5rem);
+  }
+
   .hero-name {
     font-size: clamp(3.5rem, 14vw, 6rem);
   }
@@ -1304,10 +1691,6 @@ footer {
   .not-found .hero-left {
     min-height: 0;
     gap: 3.5rem;
-  }
-
-  .not-found .hero-dot-grid {
-    gap: 7px;
   }
 
   .not-found .hero-name {
@@ -1460,5 +1843,33 @@ footer {
 
   .footer-dots {
     display: none;
+  }
+
+  .hand-cards {
+    left: 0;
+    translate: none;
+  }
+
+  .hand-row button {
+    width: min(21px, (100vw - 100px) / 13);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .hero-dot-grid span::before,
+  .section-dots span::before,
+  .subsection-label::before,
+  .skill-dot-item::before,
+  .proj-dot-cluster span::before,
+  .proj-figure-icon span::before,
+  .proj-challenge-dot,
+  .proj-list--boxed li::before,
+  .ww-dot-cluster span::before,
+  .footer-dots span,
+  .ww-footer-dots span,
+  .nav-logo,
+  .nav-logo::after {
+    transition: none;
   }
 }

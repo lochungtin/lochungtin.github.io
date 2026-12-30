@@ -400,7 +400,7 @@ def build_nav(meta: dict, sections: list) -> str:
 
     return f"""  <!-- NAV -->
   <nav>
-    <a href="{portfolio}" class="nav-logo">{logo}</a>
+    <a href="{portfolio}" class="nav-logo" data-text="{logo}">{logo}</a>
     <div class="nav-links">
       <a href="{portfolio}#about">About</a>
       <a href="{portfolio}#academics">Academics</a>
@@ -556,7 +556,7 @@ def build_footer(meta: dict) -> str:
         <button class="theme-btn" data-mode="dark"  title="Dark mode">&#9790;</button>
       </div>
       <div class="footer-dots">
-        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
       </div>
       <div class="proj-footer-nav">
         {prev_html}

@@ -39,17 +39,21 @@ if (tocToggle && tocLinks) {
 const sidebarLinks = document.querySelectorAll('.proj-sidebar-link');
 const sections = document.querySelectorAll('.proj-section[id]');
 
+const inView = new Set();
+
 const observer = new IntersectionObserver(entries => {
   entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      const id = entry.target.id;
-      sidebarLinks.forEach(link => {
-        link.classList.toggle('active', link.dataset.section === id);
-      });
-    }
+    if (entry.isIntersecting) inView.add(entry.target);
+    else inView.delete(entry.target);
+  });
+  // Short sections can be in view together: the topmost is the current one
+  const current = [...sections].find(section => inView.has(section));
+  if (!current) return;
+  sidebarLinks.forEach(link => {
+    link.classList.toggle('active', link.dataset.section === current.id);
   });
 }, {
-  rootMargin: '-64px 0px -60% 0px',
+  rootMargin: '-65px 0px -60% 0px', // 1px past the nav, so a section that ends there is out of view
   threshold: 0
 });
 
@@ -64,8 +68,51 @@ document.querySelectorAll('.proj-next-list li').forEach((li, i) => {
 document.querySelectorAll('.proj-dot-cluster span').forEach((dot, i) => {
   dot.style.opacity = 0;
   dot.style.transition = `opacity .4s ease ${i * 0.05}s`;
-  setTimeout(() => { dot.style.opacity = 0.25; }, 80);
+  setTimeout(() => { dot.style.opacity = 1; }, 80);
 });
+
+// ── The hand in the footer ───────────────────────────────────────────
+// The cards found so far, see main.js. The dots that celebrate a full hand
+// are on the main page, and do so if they haven't yet
+const readHand = () => JSON.parse(localStorage.getItem('hand') ?? '[]');
+async function showHand() {
+  const hand = await import('../hand.js');
+  hand.showHand(readHand(), () => {
+    localStorage.removeItem('full-suit');
+    location.href = document.querySelector('.nav-logo').href;
+  });
+}
+showHand();
+addEventListener('pageshow', showHand); // it can have grown on the main page
+
+// ── The card that is missing from the 404 page ──────────────────────
+// It hides among the dots of one project. Clicking it puts it back in the
+// deck on the 404 page (see main.js), and clicking it again hides it again
+if (/\/project_website(\.html)?$/.test(location.pathname)) {
+  const cluster = document.querySelector('.proj-dot-cluster');
+  const card = cluster.lastElementChild; // the fourth heart, in rows of ♠ ♦ ♣ ♥
+  const label = document.createElement('a');
+  label.className = 'proj-found-card';
+  label.href = '/404.html';
+  label.innerHTML = '4<i class="heart"></i> found. Back to the deck &rarr;';
+  const show = () => {
+    const isFound = Boolean(localStorage.getItem('found-card'));
+    card.classList.toggle('found', isFound);
+    if (isFound) cluster.append(label);
+    else label.remove();
+  };
+  card.classList.add('heart');
+  card.addEventListener('click', () => {
+    if (localStorage.getItem('found-card')) localStorage.removeItem('found-card');
+    else localStorage.setItem('found-card', 'yes');
+    // It is also the four in the hand that main.js keeps, and stays there
+    const hand = readHand();
+    if (!hand.includes('4')) localStorage.setItem('hand', JSON.stringify([...hand, '4']));
+    showHand();
+    show();
+  });
+  show();
+}
 
 // ── Horizontal galleries: prev/next buttons + counter ───────────────
 document.querySelectorAll('.proj-gallery').forEach(gallery => {

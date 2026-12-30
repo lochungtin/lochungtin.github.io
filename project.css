@@ -121,15 +121,53 @@
   grid-template-columns: repeat(4, 1fr);
   gap: 9px;
   width: fit-content;
+  position: relative;
 }
 
 .proj-dot-cluster span {
+  --grow: 2.8;
   width: 5px;
   height: 5px;
-  border-radius: 50%;
-  background: var(--black);
-  display: block;
+}
+
+.proj-dot-cluster span::before {
   opacity: .25;
+}
+
+/* The card that is missing from the 404 page, see project.js */
+.proj-dot-cluster .heart {
+  cursor: pointer;
+}
+
+.proj-dot-cluster .found::before {
+  clip-path: var(--heart);
+  scale: var(--grow);
+  opacity: 1;
+}
+
+.proj-found-card {
+  /* Below the dots, without making the header taller */
+  position: absolute;
+  top: calc(100% + 1rem);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+  font-family: 'DM Mono', monospace;
+  font-size: .78rem;
+  color: var(--black);
+  text-decoration: none;
+}
+
+.proj-found-card:hover {
+  text-decoration: underline;
+}
+
+.proj-found-card i {
+  width: 11px;
+  height: 11px;
+  background: currentColor;
+  clip-path: var(--suit);
 }
 
 /* Right title column */
@@ -198,10 +236,15 @@
 /* ── TABLE OF CONTENTS (mobile / top) ─────────────────────────────── */
 
 .proj-toc {
+  /* It is a <nav>, so undo the site nav's fixed bar and sit below the header */
+  position: static;
+  height: auto;
+  padding: 0;
+  justify-content: flex-start;
   display: flex;
   align-items: stretch;
   border-bottom: var(--line);
-  overflow-x: auto;
+  overflow: hidden;
 }
 
 .proj-toc-label {
@@ -219,17 +262,25 @@
 }
 
 .proj-toc-links {
+  flex: 1;
   display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
   gap: 0;
+  margin-bottom: -1px; /* the last row's line is hidden under the bar's own */
 }
 
 .proj-toc-item {
+  /* Share the width of the bar, and wrap if there still isn't room */
+  flex: 1 1 auto;
+  max-width: 15rem;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: .6rem;
-  padding: 1rem 1.75rem;
+  padding: 1rem .5rem;
   border-right: var(--line-thin);
+  border-bottom: var(--line-thin);
   text-decoration: none;
   color: var(--black);
   font-size: .75rem;
@@ -597,11 +648,14 @@
 }
 
 .proj-figure-icon span {
+  --grow: 1.5;
   width: 10px;
   height: 10px;
-  border-radius: 50%;
+}
+
+.proj-figure-icon span::before {
   background: #bbb;
-  display: block;
+  box-shadow: 0 0 0 1px #bbb;
 }
 
 .proj-figure-caption-text {
@@ -702,9 +756,9 @@
 }
 
 .proj-challenge-dot {
+  --grow: 2;
   width: 7px;
   height: 7px;
-  border-radius: 50%;
   background: var(--black);
   flex-shrink: 0;
 }
@@ -902,14 +956,13 @@
 }
 
 .proj-list--boxed li::before {
+  --grow: 2.3;
   content: '';
   position: absolute;
   left: 1.5rem;
-  top: 50%;
-  transform: translateY(-50%);
+  top: calc(50% - 3px);
   width: 6px;
   height: 6px;
-  border-radius: 50%;
   background: var(--black);
 }
 
@@ -1118,6 +1171,14 @@
 
 
 /* ── RESPONSIVE ────────────────────────────────────────────────────── */
+
+@media (max-width: 1100px) {
+  .proj-toc-item {
+    gap: .4rem;
+    font-size: .68rem;
+    letter-spacing: .04em;
+  }
+}
 
 @media (max-width: 900px) {
 

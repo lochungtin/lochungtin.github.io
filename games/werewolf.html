@@ -52,12 +52,13 @@
         }
 
         .ww-dot-cluster span {
+            --grow: 2.8;
             width: 5px;
             height: 5px;
-            border-radius: 50%;
-            background: var(--black);
+        }
+
+        .ww-dot-cluster span::before {
             opacity: .25;
-            display: block;
         }
 
         .ww-header-title {
@@ -236,13 +237,6 @@
             gap: 6px;
         }
 
-        .ww-footer-dots span {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: var(--black);
-        }
-
         /* ── RESPONSIVE ── */
         @media (max-width: 700px) {
 
@@ -363,7 +357,7 @@
 
     <!-- NAV — logo only, no links -->
     <nav>
-        <span class="nav-logo">TL.</span>
+        <span class="nav-logo" data-text="TL.">TL.</span>
     </nav>
 
     <div class="ww-page">
@@ -467,7 +461,7 @@
         <footer class="ww-footer">
             <span class="ww-footer-label">Werewolf · Role Reference</span>
             <div class="ww-footer-dots">
-                <span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span>
             </div>
         </footer>
 

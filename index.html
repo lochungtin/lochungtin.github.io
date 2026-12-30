@@ -1,4 +1,13 @@
 <!DOCTYPE html>
+<!--
+  ┌─────────┐
+  │ 4       │
+  │ ♥       │   Pick a card, any card.
+  │         │   Not this one, though. It is missing from /404, and
+  │       ♥ │   was last seen among the dots of one of the projects.
+  │       4 │   Double-click the dots for a perfect faro.
+  └─────────┘   Eight of them bring a deck back to where it began.
+-->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -12,7 +21,7 @@
 
   <!-- NAV -->
   <nav>
-    <a href="#" class="nav-logo">TL.</a>
+    <a href="#" class="nav-logo" data-text="TL.">TL.</a>
     <div class="nav-links">
       <a href="#about">About</a>
       <a href="#academics">Academia</a>
@@ -52,13 +61,12 @@
   <!-- HERO -->
   <section id="hero">
     <div class="hero-left">
-      <div class="hero-dot-grid">
-        <span></span><span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span><span></span>
+      <div class="hero-dot-grid" aria-hidden="true">
+        <span class="spade" data-rank="A"></span><span class="spade" data-rank="2"></span><span class="spade" data-rank="3"></span><span class="spade" data-rank="4"></span><span class="spade" data-rank="5"></span><span class="spade" data-rank="6"></span><span class="spade" data-rank="7"></span><span class="spade" data-rank="8"></span><span class="spade" data-rank="9"></span><span class="spade" data-rank="10"></span><span class="spade" data-rank="J"></span><span class="spade" data-rank="Q"></span><span class="spade" data-rank="K"></span>
+        <span class="diamond" data-rank="A"></span><span class="diamond" data-rank="2"></span><span class="diamond" data-rank="3"></span><span class="diamond" data-rank="4"></span><span class="diamond" data-rank="5"></span><span class="diamond" data-rank="6"></span><span class="diamond" data-rank="7"></span><span class="diamond" data-rank="8"></span><span class="diamond" data-rank="9"></span><span class="diamond" data-rank="10"></span><span class="diamond" data-rank="J"></span><span class="diamond" data-rank="Q"></span><span class="diamond" data-rank="K"></span>
+        <span class="club" data-rank="K"></span><span class="club" data-rank="Q"></span><span class="club" data-rank="J"></span><span class="club" data-rank="10"></span><span class="club" data-rank="9"></span><span class="club" data-rank="8"></span><span class="club" data-rank="7"></span><span class="club" data-rank="6"></span><span class="club" data-rank="5"></span><span class="club" data-rank="4"></span><span class="club" data-rank="3"></span><span class="club" data-rank="2"></span><span class="club" data-rank="A"></span>
+        <span class="heart" data-rank="K"></span><span class="heart" data-rank="Q"></span><span class="heart" data-rank="J"></span><span class="heart" data-rank="10"></span><span class="heart" data-rank="9"></span><span class="heart" data-rank="8"></span><span class="heart" data-rank="7"></span><span class="heart" data-rank="6"></span><span class="heart" data-rank="5"></span><span class="heart" data-rank="4"></span><span class="heart" data-rank="3"></span><span class="heart" data-rank="2"></span><span class="heart" data-rank="A"></span>
+        <p class="hero-card"></p>
       </div>
       <div>
         <p class="hero-tag">Portfolio &mdash; 2027</p>
@@ -650,7 +658,7 @@
     <div class="project-list fade-in">
       
       <a href="pages/project_phd_research.html" class="project-row">
-        <span class="project-num">01</span>
+        <span class="project-num spade" data-rank="A">01</span>
         <div class="project-main">
           <span class="project-name">PhD Research</span>
           <span class="project-sub">Developing a software suite to analyse the potential benefits of upright radiotherapy.</span>
@@ -660,7 +668,7 @@
       </a>
 
       <a href="pages/project_icl_res.html" class="project-row">
-        <span class="project-num">02</span>
+        <span class="project-num spade" data-rank="2">02</span>
         <div class="project-main">
           <span class="project-name">Ovarian Diagnosis</span>
           <span class="project-sub">Automatic segmentation and diagnosis for ovarian masses - an end-to-end pipeline mirroring the diagnostic workflow of radiologists.</span>
@@ -670,7 +678,7 @@
       </a>
 
       <a href="pages/project_kcl_fyp.html" class="project-row">
-        <span class="project-num">03</span>
+        <span class="project-num spade" data-rank="3">03</span>
         <div class="project-main">
           <span class="project-name">Ghost AI</span>
           <span class="project-sub">Final Year Project at King&#x27;s College London - Improving the original ghost AI to more efficiently catch Pacman.</span>
@@ -680,7 +688,7 @@
       </a>
 
       <a href="https://github.com/lochungtin/SnakeAI" target="_blank" rel="noopener" class="project-row">
-        <span class="project-num">04</span>
+        <span class="project-num spade" data-rank="4">04</span>
         <div class="project-main">
           <span class="project-name">AI Snake</span>
           <span class="project-sub">AI agent to play the classic arcade game Snake - Trained via reinforcement learning and a custom web game, playable by humans and machines.</span>
@@ -692,7 +700,7 @@
       <div class="project-separator" role="separator"></div>
 
       <a href="pages/project_puzzle_solver.html" class="project-row">
-        <span class="project-num">05</span>
+        <span class="project-num spade" data-rank="5">05</span>
         <div class="project-main">
           <span class="project-name">Jigsaw Solver</span>
           <span class="project-sub">Solving an all-white jigsaw from photos, using nothing but the shape of the pieces.</span>
@@ -702,7 +710,7 @@
       </a>
 
       <a href="pages/project_website.html" class="project-row">
-        <span class="project-num">06</span>
+        <span class="project-num spade" data-rank="6">06</span>
         <div class="project-main">
           <span class="project-name">This Website</span>
           <span class="project-sub">A static site and a CV generated from a folder of JSON files, with a local dashboard to edit them.</span>
@@ -712,7 +720,7 @@
       </a>
 
       <a href="pages/project_expedite.html" class="project-row">
-        <span class="project-num">07</span>
+        <span class="project-num spade" data-rank="7">07</span>
         <div class="project-main">
           <span class="project-name">Project Expedite - Ever Expanding</span>
           <span class="project-sub">Puzzle Game Solver - A passion project to mathematically and algorithmically &quot;solve&quot; and create solutions for puzzle games.</span>
@@ -722,7 +730,7 @@
       </a>
 
       <a href="pages/project_coincontrol.html" class="project-row">
-        <span class="project-num">08</span>
+        <span class="project-num spade" data-rank="8">08</span>
         <div class="project-main">
           <span class="project-name">CoinControl</span>
           <span class="project-sub">Personal finance management mobile application - Tracking, visualising, and analysing your income and spending habits.</span>
@@ -732,7 +740,7 @@
       </a>
 
       <a href="pages/project_charcoal.html" class="project-row">
-        <span class="project-num">09</span>
+        <span class="project-num spade" data-rank="9">09</span>
         <div class="project-main">
           <span class="project-name">Charcoal</span>
           <span class="project-sub">Turning images into ASCII art, entirely in the browser.</span>
@@ -744,7 +752,7 @@
       <div class="project-separator" role="separator"></div>
 
       <a href="pages/project_deck.html" class="project-row">
-        <span class="project-num">10</span>
+        <span class="project-num spade" data-rank="10">10</span>
         <div class="project-main">
           <span class="project-name">Deck, Monitor &amp; jobq</span>
           <span class="project-sub">A custom Stream Deck built from an old phone - plus a system monitor and a GPU job queue for managing AI training at home.</span>
@@ -754,7 +762,7 @@
       </a>
 
       <a href="https://www.npmjs.com/~lochungtin" target="_blank" rel="noopener" class="project-row">
-        <span class="project-num">11</span>
+        <span class="project-num spade" data-rank="J">11</span>
         <div class="project-main">
           <span class="project-name">NPM Packages</span>
           <span class="project-sub">Short and simple utility packages released for personal and public use.</span>
@@ -774,7 +782,7 @@
       <button class="theme-btn" data-mode="dark"  title="Dark mode">&#9790;</button>
     </div>
     <div class="footer-dots">
-      <span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span>
     </div>
     <div class="footer-copy">&copy; 2027 &mdash; All rights reserved</div>
   </footer>
