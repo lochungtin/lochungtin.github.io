@@ -78,7 +78,7 @@ const readHand = () => JSON.parse(localStorage.getItem('hand') ?? '[]');
 async function showHand() {
   const hand = await import('../hand.js');
   hand.showHand(readHand(), () => {
-    localStorage.removeItem('full-suit');
+    localStorage.removeItem('celebrated');
     location.href = document.querySelector('.nav-logo').href;
   });
 }

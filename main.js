@@ -50,78 +50,104 @@ function cardOfTheWeek(date) {
   return week > 52 ? `Day ${dayOfYear} · Joker` : `Week ${week} · ${nameOf(newDeck[week - 1])}`;
 }
 
+// The hand: a spade for each of the 13 hidden things that was found. It is kept between
+// visits and shown in the footer, from 0/13 as a hint that there is something to find. The
+// four is found on a project page, see project.js. Two jokers join in once the suit is
+// complete: until then they can't be found, and nothing mentions them
+const SUIT_SIZE = 13;
+const PACK_SIZE = 15;
+const readHand = () => JSON.parse(localStorage.getItem('hand') ?? '[]');
+
+// The whole pack unlocks the card theme, see theme.js. In there every shuffle is a false
+// one: it looks much like the real thing, but undoes itself, so the deck stays in order
+const isRigged = () => document.documentElement.dataset.theme === 'cards';
+
 // The label under the dots. On the 404 page it says which card is missing, until that
 // has been found on a project page, see project.js
 const cardLabel = deck.querySelector('.hero-card');
 const missing = deck.querySelector('.missing');
-let restingLabel = missing ? cardLabel.innerHTML : cardOfTheWeek(new Date());
+let usualLabel = missing ? cardLabel.innerHTML : cardOfTheWeek(new Date());
 if (missing && localStorage.getItem('found-card')) {
   missing.classList.remove('missing');
-  restingLabel = `${nameOf(missing)} is back`;
+  usualLabel = `${nameOf(missing)} is back`;
 }
-cardLabel.innerHTML = restingLabel;
+/** What it says when nothing happens. It leads to the card theme first, and to what is odd about it. */
+function restingLabel() {
+  if (readHand().length < PACK_SIZE || localStorage.getItem('false-shuffle')) return usualLabel;
+  return isRigged() ? 'Try shuffling again' : 'New theme unlocked ↓';
+}
+cardLabel.innerHTML = restingLabel();
 
 // Name the card under the mouse
 let isAnnouncing = false;
 const nameCard = card => {
   if (isBusy() || isAnnouncing) return; // the label is in use, see arrange() and announce()
-  cardLabel.innerHTML = card ? nameOf(card) : restingLabel;
+  cardLabel.innerHTML = card ? nameOf(card) : restingLabel();
 };
 deck.addEventListener('mouseover', ev => nameCard(ev.target.closest('span:not(.missing)')));
 deck.addEventListener('mouseleave', () => nameCard(null));
 
-// The hand: a spade for each of the 13 hidden things that was found. It is kept between
-// visits and shown in the footer, from 0/13 as a hint that there is something to find. The
-// four is found on a project page, see project.js
-const HAND_SIZE = 13;
-const readHand = () => JSON.parse(localStorage.getItem('hand') ?? '[]');
-const news = []; // found, but not announced yet
+// Cards that were found, but not announced yet
+const news = [];
 async function showHand() {
   const hand = await import('./hand.js');
-  hand.showHand(readHand(), () => bringUp(fullSuit));
+  hand.showHand(readHand(), () => bringUp(celebrate));
 }
 function find(rank) {
   const hand = readHand();
-  if (hand.includes(rank)) return;
-  localStorage.setItem('hand', JSON.stringify([...hand, rank]));
-  news.push(rank);
+  const isJoker = rank.startsWith('joker');
+  if (hand.includes(rank) || (isJoker && hand.length < SUIT_SIZE)) return;
+  hand.push(rank);
+  localStorage.setItem('hand', JSON.stringify(hand));
+  news.push(isJoker
+    ? `Joker found · ${hand.length}/${PACK_SIZE}`
+    : `${rank}<i class="spade"></i> found · ${hand.length}/${SUIT_SIZE}`);
   showHand();
+  dispatchEvent(new Event('hand')); // for theme.js
 }
 
-/** Say what was found once the deck is at rest, and celebrate a full hand the first time. */
+/** Say what was found once the deck is at rest, and celebrate a full suit or pack the first time. */
 function announce() {
   if (isBusy()) return;
   const { length } = readHand();
+  const complete = [PACK_SIZE, SUIT_SIZE, 0].find(size => length >= size);
   if (news.length) {
     isAnnouncing = true;
-    cardLabel.innerHTML = `${news.shift()}<i class="spade"></i> found · ${length - news.length}/${HAND_SIZE}`;
+    cardLabel.innerHTML = news.shift();
     setTimeout(() => {
       isAnnouncing = false;
       nameCard(null);
       announce();
     }, 2500);
-  } else if (length === HAND_SIZE && !localStorage.getItem('full-suit')) {
-    localStorage.setItem('full-suit', 'yes');
-    play(fullSuit);
+  } else if (complete > Number(localStorage.getItem('celebrated'))) {
+    localStorage.setItem('celebrated', complete);
+    if (length === SUIT_SIZE) news.push(`Two jokers left · ${SUIT_SIZE}/${PACK_SIZE}`); // for after it
+    play(celebrate);
   }
 }
 showHand();
 addEventListener('pageshow', showHand); // it can have grown on a project page
 
-// How often the same move was made in a row
+// The last few moves, and how often the last one was made in a row, starting over after most
+const CASINO_SHUFFLE = ['riffle', 'riffle', 'strip', 'riffle', 'cut']; // earns a joker
+const SHUFFLES = ['shuffle', 'faro', 'riffle', 'strip'];
+let moves = [];
 let run = {};
-function countRun(move, most) {
-  run = { move, count: run.move === move ? run.count % most + 1 : 1 };
+function logMove(name, most = 1) {
+  moves = [...moves, name].slice(-CASINO_SHUFFLE.length);
+  run = { name, count: run.name === name ? run.count % most + 1 : 1 };
+  if (isRigged() && SHUFFLES.includes(name)) localStorage.setItem('false-shuffle', 'yes');
   return run.count;
 }
 
 // After a move the deck pauses to show its message, then settles. endPause does that at once
 let endPause = null;
 function settle(pause = 0) {
+  turnUp();
   const done = () => {
     clearTimeout(timer);
     endPause = null;
-    cardLabel.innerHTML = restingLabel;
+    cardLabel.innerHTML = restingLabel();
     deck.classList.remove('dealing');
     playIfSeen();
     announce();
@@ -130,28 +156,54 @@ function settle(pause = 0) {
   endPause = done;
 }
 
+function reorder(order) {
+  dots = order;
+  deck.prepend(...dots);
+}
+
+/**
+ * The end of a move that the cards spent face down. That only shows in the card theme, where
+ * they are suits at rest. A deck that was shuffled before the theme was chosen is put in
+ * order here, while the cards still all look the same.
+ */
+function turnUp() {
+  if (!deck.classList.contains('face-down')) return;
+  if (isRigged()) reorder(newDeck);
+  deck.getBoundingClientRect(); // makes the browser notice, so that they turn from here
+  deck.classList.remove('face-down');
+}
+
+/** The middle of a dot on screen. */
+function centre(dot) {
+  const box = dot.getBoundingClientRect();
+  return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+}
+
 /**
  * Put the cards in a new order. path(card) returns the points on screen that a card
  * passes through, as keyframes with x and y, where card is { from, to, was, now }: its
  * old and new place on screen and in the deck. say is shown during the move, and
  * finally for a moment after it. Times are in milliseconds.
  */
-function arrange(order, path, { duration, stagger = 0, say = restingLabel, finally: after }) {
-  const centre = dot => {
-    const box = dot.getBoundingClientRect();
-    return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
-  };
+function arrange(order, path, { duration, stagger = 0, say = restingLabel(), finally: after }) {
   const old = new Map(dots.map((dot, was) => [dot, { was, from: centre(dot) }]));
-  dots = order;
-  deck.prepend(...dots);
+  reorder(order);
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    cardLabel.innerHTML = after || say;
+    if (isRigged()) reorder(newDeck);
+    const message = after || say;
+    cardLabel.innerHTML = message;
     deck.classList.remove('dealing');
-    setTimeout(announce, 1500);
+    isAnnouncing = message !== restingLabel(); // or the card that is now under the mouse would replace it
+    setTimeout(() => {
+      isAnnouncing = false;
+      nameCard(null);
+      announce();
+    }, 1500);
     return;
   }
   cardLabel.innerHTML = say;
-  deck.classList.add('dealing');
+  deck.getBoundingClientRect(); // as in turnUp()
+  deck.classList.add('dealing', 'face-down');
   Promise.all(dots.map((dot, now) => {
     const to = centre(dot);
     // The dots are already in their new places, so each move is relative to those
@@ -204,9 +256,27 @@ function spring() {
   }, { duration: 620, stagger: 15 });
 }
 
+/** The false shuffle: the cards are washed around the table, but each goes full circle. */
+function wash() {
+  const table = deck.parentElement.getBoundingClientRect();
+  const away = ease([[0, 0], [.3, 1], [.62, 1], [1, 0]]); // 0 is in the deck, 1 on the table
+  arrange(dots, ({ from }) => {
+    const start = Math.random() * 2 * Math.PI;
+    const reach = .1 + .32 * Math.sqrt(Math.random());
+    return trace(t => {
+      const angle = start + 2.4 * Math.PI * t;
+      const x = table.left + table.width * (.5 + reach * Math.cos(angle));
+      const y = table.top + table.height * (.5 + reach * Math.sin(angle));
+      return { x: from.x + (x - from.x) * away(t), y: from.y + (y - from.y) * away(t) };
+    }, 48);
+  }, { duration: 2100, stagger: 5, finally: 'New deck order' });
+}
+
 /** The cards scatter over the whole panel, and come back in a random order. */
 function shuffle() {
   find('A');
+  logMove('shuffle');
+  if (isRigged()) return wash();
   const order = [...dots];
   for (let i = order.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -214,17 +284,39 @@ function shuffle() {
   }
   const table = deck.parentElement.getBoundingClientRect();
   const anywhere = () => ({ x: table.left + table.width * Math.random(), y: table.top + table.height * Math.random() });
-  run = {};
   deal(order, anywhere, { gather: 500, between: 22, travel: 350 });
+}
+
+/** A false faro: the halves are woven together, and slide apart again. */
+function unweave(message) {
+  const slots = dots.map(centre);
+  const duration = 2000;
+  const at = ms => ms / duration;
+  arrange(dots, ({ from, was }) => {
+    const isTop = was < HALF;
+    const place = isTop ? was * 2 : (was - HALF) * 2 + 1;
+    const apart = { x: from.x + (isTop ? -12 : 12), y: from.y };
+    const leave = 250 + 10 * place;
+    return [
+      { ...from, easing: 'cubic-bezier(.2, .8, .3, 1)' },
+      { ...apart, offset: at(250) },
+      { ...apart, offset: at(leave), easing: 'ease-in-out' },
+      { ...slots[place], offset: at(leave + 300) },
+      { ...slots[place], offset: at(1150), easing: 'ease-in-out' },
+      { x: slots[place].x, y: slots[place].y + (isTop ? -12 : 46), offset: at(1500), easing: 'ease-in-out' },
+      from,
+    ];
+  }, { duration, say: '', finally: message }); // no label meanwhile, as the bottom half passes over it
 }
 
 /** A perfect faro: cut the deck in half, and weave the halves together one by one. Eight restore the order. */
 function faro() {
   const order = dots.map((_, i) => dots[i % 2 ? HALF + (i - 1) / 2 : i / 2]);
   const apart = ({ from, was }) => ({ x: from.x + (was < HALF ? -12 : 12), y: from.y });
-  const count = countRun(faro, 8);
+  const count = logMove('faro', 8);
   find('6');
   if (count === 8) find('8');
+  if (isRigged()) return unweave(count < 8 ? `Faro ${count}/8` : 'New deck order');
   deal(order, apart, {
     gather: 250, between: 10, travel: 300, say: `Faro ${count}/8`,
     finally: order.every((dot, i) => dot === newDeck[i]) && 'New deck order',
@@ -249,8 +341,9 @@ function charlierCut() {
     shift: ease([[0, 0], [.4, -.1], [.8, 1], [1, 1]]),
     scale: ease([[0, 1], [.55, .8], [1, 1]]),
   };
-  run = {};
+  logMove('cut');
   find('2');
+  if (moves.join() === CASINO_SHUFFLE.join()) find('joker2');
   arrange([...dots.slice(HALF), ...dots.slice(0, HALF)], ({ from, to, was }) => {
     const { hinge, turn, shift, scale } = was < HALF ? upper : lower;
     const [x, y] = [from.x - hinge.x, from.y - hinge.y];
@@ -262,31 +355,34 @@ function charlierCut() {
         scale: scale(t),
       };
     }, 40);
-  }, { duration: 1100, say: '', finally: 'Charlier cut' });
+  }, { duration: 1100, say: '', finally: !isRigged() && 'Charlier cut' });
 }
 
 /**
  * A riffle shuffle, seen from the side: the two packets drop their cards onto one pile,
  * bottom card first, which is squared up, bent into a bridge and let go. Unlike a faro
  * it isn't perfect, so cards from the same packet can fall together. It famously takes
- * seven to mix a deck well.
+ * seven to mix a deck well. The false one is a push-through: instead of being squared up,
+ * the packets are pushed out of each other on the far side, and put back on top of each other.
  */
 function riffle() {
   const inTop = dots.map(() => Math.random() < .5); // which packet each place is filled from
   const cut = inTop.filter(Boolean).length;
   let [top, bottom] = [0, cut];
-  const order = inTop.map(isTop => dots[isTop ? top++ : bottom++]);
+  const pileUp = inTop.map(isTop => (isTop ? top++ : bottom++));
+  const isFalse = isRigged();
 
   const box = deck.getBoundingClientRect();
   const middle = box.left + box.width / 2;
   const table = box.top + 112;
   const last = dots.length - 1;
-  const duration = 2350;
+  const duration = isFalse ? 2700 : 2350;
   const at = ms => ms / duration;
-  const count = countRun(riffle, 7);
+  const count = logMove('riffle', 7);
   find('5');
   if (count === 7) find('7');
-  arrange(order, ({ from, to, was, now }) => {
+  arrange(isFalse ? dots : pileUp.map(was => dots[was]), ({ from, to, was }) => {
+    const now = pileUp.indexOf(was); // its place in the pile
     const side = was < cut ? -1 : 1;
     const below = (was < cut ? cut - 1 : last) - was; // cards under it in its packet
     const drop = 430 + 13 * (last - now);
@@ -297,12 +393,27 @@ function riffle() {
     const along = Math.PI * now / last;
     const bridge = { x: middle - Math.cos(along) * box.width * .42, y: box.top + 62 - Math.sin(along) * 62 };
     const fall = 1720 + 6 * now;
-    return [
+    const riffled = [
       { ...from, easing: 'ease-in-out' },
       { ...packet, offset: at(350) },
       { ...packet, offset: at(drop), easing: 'ease-in' },
       { ...pile, x: middle + side * 4.5, offset: at(drop + 130) },
       { ...pile, x: middle + side * 4.5, offset: at(1260), easing: 'ease-in-out' },
+    ];
+    if (isFalse) {
+      const through = middle - side * 34;
+      return [
+        ...riffled,
+        { ...pile, x: through, offset: at(1620), easing: 'ease-in-out' },
+        { x: through, y: table - below * 2.2, offset: at(1790), easing: 'ease-in-out' },
+        { x: middle, y: table - (last - was) * 2.2, offset: at(2060), easing: 'ease-in-out' },
+        { x: middle, y: table - (last - was) * 2.2, offset: at(2100 + 5 * was), easing: 'ease-in-out' },
+        { ...to, offset: at(2100 + 5 * was + 320) },
+        to,
+      ];
+    }
+    return [
+      ...riffled,
       { ...pile, offset: at(1370), easing: 'ease-in-out' },
       { ...bridge, offset: at(1680) },
       { ...bridge, offset: at(fall), easing: 'ease-in' },
@@ -316,7 +427,7 @@ function riffle() {
 // for longer once there is a run of faros to lose
 let pending = null;
 deck.addEventListener('click', () => {
-  if (isBusy() || due) return;
+  if (isBusy() || due || wasHeld) return;
   if (pending) {
     clearTimeout(pending);
     pending = null;
@@ -325,7 +436,7 @@ deck.addEventListener('click', () => {
     pending = setTimeout(() => {
       pending = null;
       if (!isBusy()) shuffle();
-    }, run.move === faro ? 500 : 300);
+    }, run.name === 'faro' ? 500 : 300);
   }
 });
 
@@ -353,12 +464,13 @@ new IntersectionObserver(([entry]) => {
   setTimeout(playIfSeen, 250); // let the scrolling settle
 }, { threshold: [0, 1], rootMargin: '-64px 0px 0px' }).observe(deck);
 
-// Changing between light and dark cuts the deck
+// Changing between light and dark cuts the deck. The card theme is all about the deck, so
+// that also goes back up to it
 let theme = document.documentElement.dataset.theme;
 new MutationObserver(() => {
   if (document.documentElement.dataset.theme === theme) return;
   theme = document.documentElement.dataset.theme;
-  play(charlierCut);
+  (isRigged() ? bringUp : play)(charlierCut);
 }).observe(document.documentElement, { attributeFilter: ['data-theme'] });
 
 // The logo riffles it, after going back to the top. On the 404 page it leads home instead
@@ -384,7 +496,6 @@ function turnOver(card) {
 
 /** Start something from a file of its own, which is loaded the first time it is needed. */
 async function load(file, start) {
-  run = {};
   deck.classList.add('dealing');
   try {
     const module = await import(file);
@@ -399,6 +510,7 @@ async function load(file, start) {
 const say = text => { cardLabel.textContent = text; };
 
 const snake = key => load('./snake.js', game => {
+  logMove('snake');
   find('10');
   endPause = game.play(dots, key, say, result => {
     if (result) say(result);
@@ -406,22 +518,51 @@ const snake = key => load('./snake.js', game => {
   });
 });
 
-/** Make a move from tricks.js. rank is the card it earns. */
-const trick = (name, rank, ...details) => load('./tricks.js', tricks => {
-  if (rank) find(rank);
-  tricks[name]({ deck, dots, newDeck, arrange, say, settle, setEnd: end => { endPause = end; } }, ...details);
+/** Make a move from tricks.js. */
+const trick = (name, ...details) => load('./tricks.js', tricks => {
+  const setEnd = end => { endPause = end; };
+  tricks[name]({ deck, dots, newDeck, arrange, reorder, say, settle, setEnd, isRigged: isRigged() }, ...details);
 });
-const fullSuit = () => trick('fullSuit');
+/** The same for a move that a visitor asks for. rank is the card it earns. */
+const makeMove = (name, rank, ...details) => {
+  logMove(name);
+  find(rank);
+  trick(name, ...details);
+};
+const celebrate = () => trick(readHand().length < PACK_SIZE ? 'fullSuit' : 'ace');
 
-// Sweeping across the dots, with a finger or the mouse, turns them all over
-let sweep = null;
-deck.addEventListener('pointerdown', ev => { sweep = ev.clientX; });
-addEventListener('pointercancel', () => { sweep = null; });
-addEventListener('pointerup', ev => {
-  const distance = sweep === null ? 0 : ev.clientX - sweep;
-  sweep = null;
-  if (Math.abs(distance) > deck.offsetWidth * .4) play(() => trick('ribbon', '3', Math.sign(distance)));
+// Sweeping across the dots, with a finger or the mouse, turns them all over. Holding them
+// starts a strip cut, which goes on until they are let go
+let press = null; // where it began, and the timer that makes it a hold
+let isHeld = false;
+let wasHeld = false; // the click that follows isn't meant as one
+function letGo() {
+  clearTimeout(press?.timer);
+  press = null;
+  isHeld = false;
+}
+deck.addEventListener('pointerdown', ev => {
+  if (ev.button || !ev.isPrimary) return;
+  import('./tricks.js'); // have it ready in time
+  wasHeld = false;
+  press = { x: ev.clientX, y: ev.clientY, timer: setTimeout(() => {
+    press = null;
+    if (!inView || isBusy()) return;
+    isHeld = wasHeld = true;
+    play(() => makeMove('strip', 'joker1', () => isHeld));
+  }, 450) };
 });
+addEventListener('pointermove', ev => {
+  if (press && Math.hypot(ev.clientX - press.x, ev.clientY - press.y) > 8) clearTimeout(press.timer);
+});
+addEventListener('pointerup', ev => {
+  const distance = press ? ev.clientX - press.x : 0;
+  letGo();
+  if (Math.abs(distance) > deck.offsetWidth * .4) play(() => makeMove('ribbon', '3', Math.sign(distance)));
+});
+addEventListener('pointercancel', letGo);
+addEventListener('blur', letGo);
+deck.addEventListener('contextmenu', ev => { if (isHeld) ev.preventDefault(); }); // phones open it on a hold
 
 // Typing the name of a card, such as QH or 10s, turns it over. 52 and SORT are special.
 // The left and right arrow keys start a game of snake: up and down are for scrolling
@@ -434,7 +575,7 @@ addEventListener('keydown', ev => {
     const word = ['52', 'SORT'].find(any => typed.endsWith(any));
     if (word) {
       typed = '';
-      play(() => (word === 'SORT' ? trick('sort', 'J') : trick('pickup', 'K')));
+      play(() => (word === 'SORT' ? makeMove('sort', 'J') : makeMove('pickup', 'K')));
       return;
     }
     const [, rank, suit] = typed.match(/(10|[2-9AJQK])([SDCH])$/) ?? [];
@@ -463,8 +604,12 @@ function wake(ev) {
   if (deck.classList.contains('house')) endPause();
   clearTimeout(idle);
   idle = setTimeout(() => {
-    if (inView && !isBusy() && !document.hidden) trick('house', 'Q');
-    else wake();
+    if (inView && !isBusy() && !document.hidden) {
+      find('Q');
+      trick('house');
+    } else {
+      wake();
+    }
   }, IDLE);
 }
 

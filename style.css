@@ -12,6 +12,7 @@
   --mid: #888;
   --line: 2px solid #0a0a0a;
   --line-thin: 1px solid #0a0a0a;
+  --red: #c8102e;
 }
 
 /* ── PLAYING CARDS ──
@@ -74,7 +75,8 @@
 .ww-dot-cluster span::before {
   clip-path: var(--dot);
   box-shadow: 0 0 0 1px var(--black);
-  transition: clip-path .5s ease, scale .5s ease, opacity .5s ease, background-size .5s ease;
+  transition: clip-path .5s ease, scale .5s ease, opacity .5s ease, background-size .5s ease, background-color .5s ease,
+    box-shadow .5s ease;
 }
 
 .hero-dot-grid span:hover::before,
@@ -274,6 +276,7 @@ html[data-theme="dark"] {
   --mid: #888;
   --line: 2px solid #3a3a36;
   --line-thin: 1px solid #3a3a36;
+  --red: #e5484d;
 }
 
 /* Hardcoded colour overrides for dark mode — !important ensures these
@@ -453,6 +456,91 @@ html[data-theme="dark"] .exp-highlight {
 .theme-btn.active {
   background: var(--black);
   color: var(--white);
+}
+
+/* The button of the card theme, see theme.js */
+.theme-btn i {
+  width: 13px;
+  height: 13px;
+  background: var(--red);
+  clip-path: var(--suit);
+}
+
+/* ── CARD THEME ──
+   The reward for finding all 15 hidden cards: white card stock and red ink, and all the
+   dots are suits. In a group they go around in the order of a new deck, which makes every
+   second one red. The cards of the deck are only dots while they are face down. */
+html[data-theme="cards"] {
+  --white: #fdfdfb;
+}
+
+/* :where() keeps these as weak as the rules for the dots, so whatever changes a dot still does */
+:where(html[data-theme="cards"]) .hero-dot-grid:where(:not(.face-down)) span:where(:not(.missing))::before,
+:where(html[data-theme="cards"]) .section-dots span::before,
+:where(html[data-theme="cards"]) .subsection-label::before,
+:where(html[data-theme="cards"]) .skill-dot-item::before,
+:where(html[data-theme="cards"]) .proj-dot-cluster span::before,
+:where(html[data-theme="cards"]) .proj-figure-icon span::before,
+:where(html[data-theme="cards"]) .proj-challenge-dot,
+:where(html[data-theme="cards"]) .proj-list--boxed li::before {
+  clip-path: var(--suit, var(--spade));
+  scale: var(--rest, 1.7);
+}
+
+html[data-theme="cards"] :is(.section-dots span, .subsection-label, .proj-figure-icon span) {
+  --rest: 1.25;
+}
+
+html[data-theme="cards"] :is(.skill-dot-item, .proj-dot-cluster span) {
+  --rest: 2;
+}
+
+html[data-theme="cards"] :is(.section-dots, .proj-dot-cluster, .proj-figure-icon) span::before {
+  background: var(--black);
+  box-shadow: 0 0 0 1px var(--black);
+  opacity: 1;
+}
+
+html[data-theme="cards"] :is(.section-dots span, .skill-dot-item, .proj-dot-cluster span, .proj-figure-icon span,
+  .proj-list--boxed li, .proj-challenge):nth-child(4n + 2) {
+  --suit: var(--diamond);
+}
+
+html[data-theme="cards"] :is(.section-dots span, .skill-dot-item, .proj-dot-cluster span, .proj-figure-icon span,
+  .proj-list--boxed li, .proj-challenge):nth-child(4n + 3) {
+  --suit: var(--club);
+}
+
+html[data-theme="cards"] :is(.section-dots span, .skill-dot-item, .proj-dot-cluster span, .proj-figure-icon span,
+  .proj-list--boxed li, .proj-challenge):nth-child(4n) {
+  --suit: var(--heart);
+}
+
+/* Red ink, also for the backs of the cards and for what is pointed at */
+html[data-theme="cards"] :is(.heart, .diamond),
+html[data-theme="cards"] .hero-dot-grid.face-down span,
+html[data-theme="cards"] :is(.section-dots, .proj-dot-cluster, .proj-figure-icon, .footer-dots) span:nth-child(even),
+html[data-theme="cards"] .proj-list--boxed li:nth-child(even)::before,
+html[data-theme="cards"] .proj-challenge:nth-child(even) .proj-challenge-dot,
+html[data-theme="cards"] :is(.theme-btn.active, .skill-bar-fill),
+html[data-theme="cards"] :is(.project-row, .social-row, a.pub-card, .mobile-menu-item, .skill-dot-item, .proj-tag,
+  .proj-toc-item, .proj-gallery-btn, .not-found .hero-index-item, .nav-links a):hover {
+  --black: var(--red);
+}
+
+html[data-theme="cards"] :is(.heart, .diamond, .hero-name em, .proj-title em),
+html[data-theme="cards"] .skill-dot-item:nth-child(even):not(:hover)::before {
+  color: var(--red);
+}
+
+html[data-theme="cards"] :is(.project-row, .social-row, a.pub-card, .mobile-menu-item, .proj-toc-item):hover
+  :is(.project-tech, .project-num, .project-sub, .social-handle, .pub-type, .pub-venue, .pub-year, .proj-toc-num,
+  .mobile-menu-num) {
+  color: #ffe1dd;
+}
+
+html[data-theme="cards"] .theme-btn.active i {
+  background: var(--white);
 }
 
 html {
@@ -662,6 +750,7 @@ nav {
   display: grid;
   grid-template-columns: 1fr 1fr;
   border-bottom: var(--line);
+  position: relative;
 }
 
 .hero-left {
@@ -682,7 +771,9 @@ nav {
   grid-template-columns: repeat(13, 1fr); /* 52 dots: 13 ranks by 4 suits */
   gap: 10px;
   cursor: pointer;
+  -webkit-user-select: none; /* Safari, where holding the dots would select the label */
   user-select: none;
+  -webkit-touch-callout: none;
   touch-action: pan-y pinch-zoom; /* no zoom on a double tap, and sweeps are for the cards */
 }
 
@@ -708,12 +799,6 @@ nav {
   pointer-events: auto;
 }
 
-/* All thirteen spades were found */
-.hero-dot-grid.full-suit span::before {
-  clip-path: var(--spade);
-  scale: 1.9;
-}
-
 /* A game of snake. The food is the next card to pick up */
 .hero-dot-grid.playing span::before {
   opacity: .2;
@@ -732,6 +817,62 @@ nav {
 
 .hero-dot-grid .snake-head::before {
   scale: 2.1;
+}
+
+/* The ace of spades that covers the top of the page for a while, below the dots */
+.ace {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--white);
+}
+
+.ace svg {
+  position: absolute;
+  top: calc((100vh - 64px) / 2);
+  left: 50%;
+  translate: -50% -50%;
+  height: min((100vh - 64px - 3rem) / 2, (100vw - 2.5rem) * .7);
+  fill: var(--black);
+  font-family: 'Bebas Neue', sans-serif;
+  text-anchor: middle;
+}
+
+.ace rect {
+  fill: none;
+  stroke: var(--black);
+  stroke-width: 1;
+}
+
+.ace g {
+  transform-origin: 125px 175px;
+}
+
+.ace-index {
+  font-size: 34px;
+}
+
+.ace-spade text {
+  fill: var(--white);
+  font-size: 28px;
+}
+
+.ace-name {
+  font-size: 40px;
+  letter-spacing: .08em;
+}
+
+.ace-pack {
+  font-size: 15px;
+  letter-spacing: .14em;
+}
+
+.under-ace {
+  overflow: visible;
+}
+
+.under-ace .hero-dot-grid {
+  z-index: 3;
 }
 
 /* Names the card under the mouse */
@@ -1663,6 +1804,7 @@ footer {
 
   .hero-dot-grid span {
     --grow: 2.2;
+    --rest: 1.5;
     --reach: 2px;
     width: 5px;
     height: 5px;
@@ -1851,7 +1993,8 @@ footer {
   }
 
   .hand-row button {
-    width: min(21px, (100vw - 100px) / 13);
+    width: min(21px, (100vw - 100px) / var(--cards));
+    font-size: .75rem;
   }
 }
 

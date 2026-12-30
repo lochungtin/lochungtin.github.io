@@ -1,11 +1,12 @@
 /* ══════════════════════════════════════════════════════════════════════
-   theme.js — Three-way theme toggle (light / dark / auto)
+   theme.js — Theme toggle (light / dark / auto, and cards once unlocked)
    Shared by portfolio.html and all project.html pages.
 
    Modes stored in localStorage key "theme-mode":
      "light"  → always light
      "dark"   → always dark
      "auto"   → 06:00–18:00 = light, 18:00–06:00 = dark  (DEFAULT)
+     "cards"  → the card theme, for visitors who found all 15 hidden cards
    ══════════════════════════════════════════════════════════════════════ */
 
 (function () {
@@ -14,6 +15,7 @@
   function resolveTheme(mode) {
     if (mode === 'light') return 'light';
     if (mode === 'dark')  return 'dark';
+    if (mode === 'cards') return 'cards';
     // auto: time-based
     const h = new Date().getHours();
     return (h >= 6 && h < 18) ? 'light' : 'dark';
@@ -45,12 +47,33 @@
     });
   }
 
+  // ── Offer the card theme once the whole pack is found, see main.js ────
+  function offerCards() {
+    const hand = JSON.parse(localStorage.getItem('hand') || '[]');
+    if (hand.length < 15) return;
+    document.querySelectorAll('.theme-toggle').forEach(toggle => {
+      if (toggle.querySelector('[data-mode="cards"]')) return;
+      const btn = document.createElement('button');
+      btn.className = 'theme-btn';
+      btn.dataset.mode = 'cards';
+      btn.title = 'Card theme';
+      btn.setAttribute('aria-label', btn.title);
+      btn.innerHTML = '<i class="heart"></i>';
+      btn.addEventListener('click', () => setMode('cards'));
+      toggle.append(btn);
+    });
+    updateToggleUI(getSavedMode());
+  }
+
   // ── Wire up toggle buttons once DOM is ready ─────────────────────────
   function initToggle() {
     document.querySelectorAll('.theme-btn').forEach(btn => {
       btn.addEventListener('click', () => setMode(btn.dataset.mode));
     });
     updateToggleUI(getSavedMode());
+    offerCards();
+    addEventListener('hand', offerCards);     // main.js found a card
+    addEventListener('pageshow', offerCards); // or did so on another page
   }
 
   // ── Apply theme immediately (before paint) to prevent flash ──────────
