@@ -4,7 +4,7 @@
         "portfolio_url": "../index.html",
         "title_prefix": "Deck, Monitor",
         "title_italic": "& jobq",
-        "number": "08",
+        "number": "09",
         "tagline": "A home-built \"Stream Deck\" out of an old Pixel phone — which grew a system monitor and a GPU job queue once the same desk started running deep learning training around the clock.",
         "status": "In Progress",
         "year": "2026",
@@ -20,8 +20,8 @@
         ],
         "links": [],
         "prev_project": {
-            "label": "← CoinControl",
-            "url": "project_coincontrol.html"
+            "label": "← Charcoal ASCII Art",
+            "url": "project_charcoal.html"
         },
         "next_project": null
     },

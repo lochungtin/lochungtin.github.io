@@ -403,6 +403,12 @@
       "url": "pages/project_coincontrol.html"
     },
     {
+      "name": "Charcoal",
+      "description": "Turning images into ASCII art, entirely in the browser.",
+      "tech": "JavaScript",
+      "url": "pages/project_puzzle_solver.html"
+    },
+    {
       "separator": true
     },
     {

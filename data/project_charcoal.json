@@ -1,0 +1,255 @@
+{
+    "meta": {
+        "nav_logo": "CTL.",
+        "portfolio_url": "../index.html",
+        "title_prefix": "Charcoal",
+        "title_italic": "ASCII Art",
+        "number": "08",
+        "tagline": "Turning images into ASCII art, entirely in the browser.",
+        "status": "Completed",
+        "year": "2026",
+        "role": "Solo Developer",
+        "stack": "JavaScript · Canvas · HTML · CSS",
+        "tags": [
+            "Image Processing",
+            "Web Development",
+            "Algorithm Design",
+            "JavaScript"
+        ],
+        "links": [
+            {
+                "label": "Live Site ↗",
+                "url": "https://timothylo.uk/Charcoal/"
+            },
+            {
+                "label": "GitHub ↗",
+                "url": "https://github.com/lochungtin/Charcoal"
+            }
+        ],
+        "prev_project": {
+            "label": "← CoinControl",
+            "url": "project_coincontrol.html"
+        },
+        "next_project": {
+            "label": "Deck, Monitor & jobq →",
+            "url": "project_deck.html"
+        }
+    },
+    "sections": [
+        {
+            "id": "overview",
+            "title": "Overview",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "style": "lead",
+                    "text": "A web page that turns an image into ASCII art. Choose, drop or paste a picture, crop it, adjust the tones and the size, then copy the result or download it as a Markdown file."
+                },
+                {
+                    "type": "paragraph",
+                    "text": "The art can be made of ordinary characters or of Braille dots, for a dark or a light background, and in colour. Everything runs in the browser, so images are never uploaded. There is no server, no build step and no dependency."
+                },
+                {
+                    "type": "callout",
+                    "stats": [
+                        {
+                            "num": "35 ms",
+                            "label": "To convert a picture at the default width of 100 characters"
+                        },
+                        {
+                            "num": "300",
+                            "label": "Characters across, at the widest setting"
+                        },
+                        {
+                            "num": "0",
+                            "label": "Dependencies, and images sent to a server"
+                        }
+                    ]
+                },
+                {
+                    "type": "gallery",
+                    "title": "Screenshots of the page",
+                    "items": [
+                        {
+                            "src": "../img/charcoal/text.jpg",
+                            "alt": "The Charcoal page in its dark theme: controls on the left, the painting Girl with a Pearl Earring in grey in the middle, and the same picture made of white characters on the right",
+                            "caption": "Girl with a Pearl Earring as text. The image in the middle shows the tones that the sliders produce."
+                        },
+                        {
+                            "src": "../img/charcoal/colour.jpg",
+                            "alt": "The same painting in its original colours with a crop box around the head and shoulders, and the cropped part drawn in coloured characters",
+                            "caption": "Cropped, and in colour. Each character takes the colour of its part of the picture."
+                        },
+                        {
+                            "src": "../img/charcoal/braille.jpg",
+                            "alt": "The Charcoal page in its light theme: The Great Wave off Kanagawa at the top, and the same picture made of black Braille dots on white below it",
+                            "caption": "The Great Wave off Kanagawa in Braille dots, for a light background."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "problem",
+            "title": "The Problem",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "text": "The usual way to make ASCII art is by density: the lighter a spot in the picture, the fuller its character. That works for soft shading, but not for outlines. Density says how much of a character's cell is filled, not where, so a clean edge turns into a blurry staircase."
+                },
+                {
+                    "type": "bullet_list",
+                    "style": "boxed",
+                    "title": "What makes text a difficult canvas",
+                    "items": [
+                        "Tall cells — in a GitHub code block, a character is about 9 wide by 20 tall. A picture has to be squeezed to come out in the right proportions.",
+                        "Few tones — the density ramp has just ten steps, from a space to an @.",
+                        "Two backgrounds — characters add light to a dark page and ink to a light one, so each needs its own version of the art.",
+                        "No colour — plain text can't keep it, so coloured art also downloads as a picture."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "approach",
+            "title": "Approach",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "text": "It began as a set of Python scripts for converting one portrait photo. The approach that worked best kept the density ramp for flat areas, and picked characters by their shape only where there is a strong edge. The page does the same, without the parts that were made for that one photo."
+                },
+                {
+                    "type": "numbered_list",
+                    "style": "steps",
+                    "items": [
+                        {
+                            "title": "Sample",
+                            "text": "Scale the picture so that every character covers 6 × 10 pixels, which corrects the proportions at the same time."
+                        },
+                        {
+                            "title": "Sharpen",
+                            "text": "Lift the fine detail and the local contrast, then stretch the tones from black to white. The darkest and lightest 1% are ignored, so a few stray pixels can't set the range."
+                        },
+                        {
+                            "title": "Look for edges",
+                            "text": "Average each cell into 3 × 5 blocks. If they are all about as bright, the cell is flat, and it gets a character from the density ramp."
+                        },
+                        {
+                            "title": "Match the shape",
+                            "text": "If they differ enough, compare the blocks with the shape of every character, and use the closest one."
+                        }
+                    ]
+                },
+                {
+                    "type": "image",
+                    "src": "../img/charcoal/edges.jpg",
+                    "alt": "Part of Girl with a Pearl Earring three times: the image, the art made by density only, and the art with edge shapes, where the outline of the headscarf is smoother",
+                    "label": "Fig. 1",
+                    "caption": "The same part of the picture, by density only and with edge shapes. Only about 9% of the characters in the whole picture change, but the outline of the headscarf becomes a line."
+                }
+            ]
+        },
+        {
+            "id": "implementation",
+            "title": "Implementation",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "text": "The shapes of the characters aren't stored anywhere. The page draws each one in the font it uses, and measures where the ink falls. A picture cell and a character are then compared on two things: how full they are, and how that is spread over the 15 blocks."
+                },
+                {
+                    "type": "code",
+                    "lang": "JavaScript",
+                    "filename": "ascii.js",
+                    "code": "function closestGlyph(glyphs, mean, shape) {\n  let best = glyphs[0], bestScore = Infinity;\n  for (const g of glyphs) {\n    let score = 6 * (mean - g.mean) ** 2;\n    for (let i = 0; i < SUBS && score < bestScore; i++)\n      score += (shape[i] - g.shape[i]) ** 2;\n    if (score < bestScore) { bestScore = score; best = g; }\n  }\n  return best.char;\n}"
+                },
+                {
+                    "type": "paragraph",
+                    "text": "Braille works differently. Each character is a grid of 2 × 4 dots, so there is nothing to match: every dot is simply on or off. Floyd–Steinberg dithering passes the rounding error of each dot on to its neighbours, so the share of dots shows the tone."
+                },
+                {
+                    "type": "paragraph",
+                    "text": "The slow part, which is sampling and blurring, doesn't depend on the tone sliders. It is kept until the image, crop, size or background changes, so moving a slider only repeats the last steps."
+                },
+                {
+                    "type": "table",
+                    "headers": [
+                        "Width",
+                        "Full conversion",
+                        "Moving the contrast slider"
+                    ],
+                    "rows": [
+                        {
+                            "cells": [
+                                "**100 characters, the default**",
+                                "**35 ms**",
+                                "**14 ms**"
+                            ],
+                            "highlight": true
+                        },
+                        {
+                            "cells": [
+                                "200 characters",
+                                "140 ms",
+                                "55 ms"
+                            ],
+                            "highlight": false
+                        },
+                        {
+                            "cells": [
+                                "300 characters, the maximum",
+                                "320 ms",
+                                "115 ms"
+                            ],
+                            "highlight": false
+                        }
+                    ]
+                },
+                {
+                    "type": "paragraph",
+                    "text": "These are rounded times for a 1280 × 1516 image in Chrome on a Ryzen 5 3600, without the time to draw the text. The conversion and the crop maths contain no page code, so they also run in Node, where 31 tests cover them."
+                }
+            ]
+        },
+        {
+            "id": "results",
+            "title": "Results",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "text": "The text can be copied, or downloaded as a Markdown file with the art in a code block, which keeps its spacing wherever Markdown is shown. None of the characters is a backtick, so the art can never close its own code block. Coloured art also downloads as a PNG."
+                },
+                {
+                    "type": "image",
+                    "src": "../img/charcoal/export.jpg",
+                    "alt": "The Great Wave off Kanagawa drawn in blue and grey characters on white, with the outline of the wave and Mount Fuji in the distance",
+                    "label": "Fig. 2",
+                    "caption": "A downloaded picture: The Great Wave off Kanagawa, 160 characters wide, in colour and for a light background."
+                }
+            ]
+        },
+        {
+            "id": "challenges",
+            "title": "Challenges",
+            "blocks": [
+                {
+                    "type": "challenges",
+                    "items": [
+                        {
+                            "title": "Mind the gap",
+                            "text": "Unicode has an empty Braille character, which should be the perfect blank. In Windows' default font it is narrower than the others, so every gap shifts the rest of its row. The page can put a single dot in each blank instead, which lines up in every font."
+                        },
+                        {
+                            "title": "Making something out of nothing",
+                            "text": "Stretching the tones to the full range helps most pictures, but in a nearly flat one it turns sensor noise into a picture, and solid black into grey. The range now has a minimum width, so an empty image stays empty."
+                        },
+                        {
+                            "title": "Lost in the letters",
+                            "text": "Letters follow edges well in a large picture, but look like noise in a small one. Below 70 characters across, edges only use punctuation, and a cell needs a stronger edge to count as one."
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
