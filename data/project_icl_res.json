@@ -17,12 +17,7 @@
             "Cancer Diagnosis",
             "Vector Quantisation"
         ],
-        "links": [
-            {
-                "label": "Full Thesis ↗",
-                "url": "#"
-            }
-        ],
+        "links": [],
         "prev_project": {
             "label": "← ArUco Measurement",
             "url": "project_armms.html"

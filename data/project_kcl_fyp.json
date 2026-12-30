@@ -16,12 +16,7 @@
             "Multi-Agent Systems",
             "Game AI"
         ],
-        "links": [
-            {
-                "label": "Full Report ↗",
-                "url": "#"
-            }
-        ],
+        "links": [],
         "prev_project": {
             "label": "← Ovarian Diagnosis",
             "url": "project_icl_res.html"
