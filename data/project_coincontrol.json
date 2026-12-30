@@ -204,14 +204,14 @@
                 },
                 {
                     "type": "image",
-                    "src": "https://raw.githubusercontent.com/lochungtin/CoinControl/refs/heads/master/docs/img/analytics.jpg",
+                    "src": "../img/coincontrol/analytics.jpg",
                     "alt": "CoinControl analytics screen showing a pie chart breakdown of spending by category with category sums and total",
                     "label": "Fig. 1",
                     "caption": "Analytics screen — proportion pie chart of spending by category, category sums, total sum, and spending goal progress."
                 },
                 {
                     "type": "image",
-                    "src": "https://raw.githubusercontent.com/lochungtin/CoinControl/refs/heads/master/docs/img/home.jpg",
+                    "src": "../img/coincontrol/home.jpg",
                     "alt": "CoinControl home screen showing a list of expense and income records grouped by category",
                     "label": "Fig. 2",
                     "caption": "Home screen — records listed by category with custom icons and colours."
