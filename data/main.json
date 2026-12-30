@@ -59,6 +59,24 @@
         "arrow": "↗"
       },
       {
+        "label": "ORCID",
+        "handle": "0009-0002-5489-5455",
+        "url": "https://orcid.org/0009-0002-5489-5455",
+        "arrow": "↗"
+      },
+      {
+        "label": "PyPI",
+        "handle": "EnigmaOffline",
+        "url": "https://pypi.org/user/EnigmaOffline/",
+        "arrow": "↗"
+      },
+      {
+        "label": "NPM",
+        "handle": "~lochungtin",
+        "url": "https://www.npmjs.com/~lochungtin",
+        "arrow": "↗"
+      },
+      {
         "label": "CV / Résumé",
         "handle": "Download PDF",
         "url": "/cv.pdf",
