@@ -6,22 +6,24 @@
         "title_italic": "Expedite",
         "number": "06",
         "tagline": "Automating fun, one puzzle game at a time.",
-        "status": "Lifelong Project",
+        "status": "Lifelong Passion Project",
         "year": "Since 2022",
-        "role": "Lead Developer",
-        "stack": "Python · C++",
+        "role": "Solo Developer",
+        "stack": "Python · C++ · OpenCV",
         "tags": [
             "Algorithm Design",
-            "OpenCV"
+            "Constraint Solving",
+            "Computer Vision",
+            "Automation"
         ],
         "links": [
             {
                 "label": "GitHub ↗",
-                "url": "https://github.com/yourhandle/project-alpha"
+                "url": "https://github.com/lochungtin/Expedite"
             },
             {
-                "label": "Live Demo ↗",
-                "url": "https://example.com/demo"
+                "label": "Snake AI ↗",
+                "url": "https://github.com/lochungtin/SnakeAI"
             }
         ],
         "prev_project": {
@@ -41,53 +43,103 @@
                 {
                     "type": "paragraph",
                     "style": "lead",
-                    "text": "Write a clear, concise summary of the project here. In two to three paragraphs, explain what the project is, what it produces, and who it is for. This is the elevator pitch — assume the reader is technically literate but unfamiliar with your specific domain."
+                    "text": "A growing collection of programs that solve puzzle games, from Sudoku and Minesweeper to Wordle. Each game gets its own algorithm, built on the logic of that game instead of brute force."
                 },
                 {
                     "type": "paragraph",
-                    "text": "You can expand slightly on the context: where did this project fit in a larger research programme or engineering effort? Was it solo or collaborative? Is it a finished product or an ongoing investigation?"
+                    "text": "It started in 2022 with a few solvers in C++, and was rewritten in Python in 2023. Since then it has also taken on word games from the New York Times and the tests on Human Benchmark, where the program reads the screen and moves the mouse itself."
                 },
                 {
                     "type": "callout",
                     "stats": [
                         {
-                            "num": "94.2%",
-                            "label": "Accuracy on held-out test set"
+                            "num": "18",
+                            "label": "Games and tests in the catalogue"
                         },
                         {
-                            "num": "3×",
-                            "label": "Faster than previous baseline"
+                            "num": "9",
+                            "label": "Completed so far"
                         },
                         {
-                            "num": "12k",
-                            "label": "Training samples used"
+                            "num": "18 ms",
+                            "label": "To solve a 12 × 12 Tazuku, the largest one included"
                         }
                     ]
                 }
             ]
         },
         {
-            "id": "motivation",
-            "title": "Motivation",
+            "id": "problem",
+            "title": "The Problem",
             "blocks": [
                 {
                     "type": "paragraph",
-                    "text": "Describe the gap or problem that motivated this work. What existed before? Why was it insufficient? A well-written motivation section makes the reader feel the urgency of the problem before you present your solution."
-                },
-                {
-                    "type": "quote",
-                    "text": "The best way to capture something meaningful about a system is often through the places where it breaks.",
-                    "cite": "— Relevant Author or Your Own Framing"
+                    "text": "Trying every possibility solves most puzzles eventually, but where is the fun in that? The interesting part is finding out what a puzzle gives away, and turning that into an algorithm."
                 },
                 {
                     "type": "bullet_list",
                     "style": "boxed",
-                    "title": "Key gaps in existing approaches",
+                    "title": "What makes a good solution",
                     "items": [
-                        "Existing methods rely on fully-labelled datasets that are expensive to obtain.",
-                        "Prior architectures scale poorly beyond 10k tokens at inference time.",
-                        "No publicly available benchmark covers the target domain adequately.",
-                        "Latency requirements for real-time use were not met by any baseline."
+                        "Efficiency — it should need as little searching as possible.",
+                        "Elegance — it should be neat, clear or clever in some way.",
+                        "Robustness — it should cope with other sizes and difficulties of the same game."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "catalogue",
+            "title": "The Catalogue",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "text": "Every game is in one of four states. NYT stands for the New York Times, and HBM for Human Benchmark."
+                },
+                {
+                    "type": "bullet_list",
+                    "style": "boxed",
+                    "title": "Completed",
+                    "items": [
+                        "Sudoku — narrows down the digits that each cell can hold, and guesses only when that isn't enough.",
+                        "Tazuku — also called binary sudoku. Fills the grid with two colours by turning each rule into a pattern to look for.",
+                        "Kuromasu — places walls so that every number is connected to exactly that many cells.",
+                        "Minesweeper — counts the mines and closed cells around each number to find what must be a mine, and what can't be.",
+                        "Spelling Bee (NYT) — finds the words that use only the seven given letters and include the middle one, longest first.",
+                        "Wordle (NYT) — opens with “slate”, then guesses the remaining word that has the most in common with the others.",
+                        "Chimp Test (HBM) — reads the numbers on the screen, and clicks them in order.",
+                        "Aim Trainer (HBM) — finds each target in a screenshot, and clicks it.",
+                        "Reaction Time (HBM) — watches a single pixel, and clicks when it turns green."
+                    ]
+                },
+                {
+                    "type": "bullet_list",
+                    "style": "boxed",
+                    "title": "In progress",
+                    "items": [
+                        "Snake — a reinforcement learning agent already plays it, in a repository of its own. A solver that needs no training is still to come.",
+                        "Numberlink — the cells and their connections are drafted in a notebook. The algorithm comes next.",
+                        "Letter Boxed (NYT) — finds every word that the box allows, but doesn't chain them into a solution yet.",
+                        "Sequence Memory (HBM) — a first version spots a flashing square and clicks it, one flash at a time."
+                    ]
+                },
+                {
+                    "type": "bullet_list",
+                    "style": "boxed",
+                    "title": "Paused",
+                    "items": [
+                        "Nonogram — fills in what single rows and columns give away. That is enough for 3 of the 9 puzzles tried.",
+                        "Mastermind — the game is built and scores each guess, but the solver has no strategy yet."
+                    ]
+                },
+                {
+                    "type": "bullet_list",
+                    "style": "boxed",
+                    "title": "Planned",
+                    "items": [
+                        "2048 — only the board exists so far.",
+                        "Slitherlink — not started.",
+                        "Visual Memory (HBM) — not started."
                     ]
                 }
             ]
@@ -98,29 +150,29 @@
             "blocks": [
                 {
                     "type": "paragraph",
-                    "text": "Describe your high-level strategy before diving into implementation. What framework or methodology did you choose, and why? What alternatives did you consider and rule out?"
+                    "text": "The games differ, but most of the logic puzzles are solved the same way: work out what is certain, write it down, and use it to find the next certain thing."
                 },
                 {
                     "type": "numbered_list",
                     "style": "steps",
                     "items": [
                         {
-                            "title": "Data Collection & Preprocessing",
-                            "text": "Describe your data sources, how you curated them, any cleaning or normalisation steps, and how you handled edge cases or class imbalance."
+                            "title": "Turn rules into patterns",
+                            "text": "Tazuku doesn't allow three cells of one colour in a row, so two equal neighbours decide the cell next to them. Every rule becomes something to look for on the board."
                         },
                         {
-                            "title": "Model Architecture",
-                            "text": "Describe the model family you chose, key design decisions (e.g. attention heads, hidden dimensions), and any modifications to standard architectures."
+                            "title": "Repeat until nothing changes",
+                            "text": "Each cell that is filled can complete another pattern, so the solver goes over the board again and again."
                         },
                         {
-                            "title": "Training & Evaluation",
-                            "text": "Describe your training loop, hyperparameter choices, loss function, and how you measured success. What metrics did you optimise for and why?"
-                        },
-                        {
-                            "title": "Deployment",
-                            "text": "Describe how the model or system was packaged and served — API, CLI tool, notebook, or other interface."
+                            "title": "Guess only when stuck",
+                            "text": "If no pattern fits, Sudoku saves the board and tries a digit in the cell with the fewest options. If that fails, it backtracks."
                         }
                     ]
+                },
+                {
+                    "type": "paragraph",
+                    "text": "The word games work by elimination instead. They start from a list of 20,000 common English words, and strike out everything that breaks a rule."
                 }
             ]
         },
@@ -130,35 +182,25 @@
             "blocks": [
                 {
                     "type": "paragraph",
-                    "text": "Go deeper on the technical choices made during implementation. This is the section for specifics: library versions, infrastructure, any non-obvious engineering decisions, and code-level design patterns you found useful."
+                    "text": "Every puzzle is split into two classes. The game holds the board and enforces the rules, and the solver decides what to do. The puzzles are plain text files, so adding one takes no code."
+                },
+                {
+                    "type": "paragraph",
+                    "text": "In Tazuku, a whole rule fits in a small table. The key is a pattern of three cells, with a dash for the empty one. The value says which of the three to fill, and with what."
                 },
                 {
                     "type": "code",
                     "lang": "Python",
-                    "filename": "model.py",
-                    "code": "# Replace with your own code snippet\nimport torch\nimport torch.nn as nn\n\nclass ProjectModel(nn.Module):\n    def __init__(self, vocab_size, hidden_dim=256):\n        super().__init__()\n        self.embed = nn.Embedding(vocab_size, hidden_dim)\n        self.encoder = nn.TransformerEncoder(\n            nn.TransformerEncoderLayer(d_model=hidden_dim, nhead=8),\n            num_layers=6\n        )\n        self.head = nn.Linear(hidden_dim, 1)\n\n    def forward(self, x):\n        x = self.embed(x)\n        x = self.encoder(x)\n        return self.head(x.mean(dim=1))"
+                    "filename": "solvers/tazuku.py",
+                    "code": "self.R = {\n    \"-00\": (0, 1),\n    \"-11\": (0, 0),\n    \"0-0\": (1, 1),\n    \"1-1\": (1, 0),\n    \"00-\": (2, 1),\n    \"11-\": (2, 0),\n}"
                 },
                 {
                     "type": "paragraph",
-                    "text": "Explain what the above snippet demonstrates, what alternatives you considered, and any gotchas that weren't obvious from documentation alone."
+                    "text": "The Human Benchmark players have no board to read, only the screen. Reaction Time needs just one pixel. The others take a screenshot of the test area, use OpenCV to turn it into black and white, work out where to click, and move the mouse there."
                 },
                 {
-                    "type": "image",
-                    "src": "",
-                    "alt": "Architecture diagram",
-                    "label": "Fig. 1",
-                    "caption": "Architecture diagram or system overview. Replace src with your image path."
-                },
-                {
-                    "type": "bullet_list",
-                    "style": "simple",
-                    "title": "Key dependencies",
-                    "items": [
-                        "PyTorch 2.1 — core deep learning framework",
-                        "FastAPI 0.110 — REST API serving layer",
-                        "Hugging Face Transformers 4.38 — pretrained model hub",
-                        "Ray 2.9 — distributed training orchestration"
-                    ]
+                    "type": "paragraph",
+                    "text": "The project also has a documentation site with the rules, the algorithm and the puzzle format of the main solvers. An early web version let people play Mastermind, Minesweeper and Sudoku in the browser."
                 }
             ]
         },
@@ -168,55 +210,90 @@
             "blocks": [
                 {
                     "type": "paragraph",
-                    "text": "Present your quantitative and qualitative findings. Be specific: include numbers, comparisons to baselines, and confidence intervals or standard deviations where appropriate."
+                    "text": "The solvers were run on every puzzle in the repository, on random Minesweeper boards, and on all 2,570 five-letter words in the list for Wordle. Every solution was then checked against the rules of the game."
                 },
                 {
                     "type": "table",
                     "headers": [
-                        "Method",
-                        "Accuracy",
-                        "F1 Score",
-                        "Latency (ms)"
+                        "Game",
+                        "Tested on",
+                        "Solved",
+                        "Typical time"
                     ],
                     "rows": [
                         {
                             "cells": [
-                                "Baseline A",
-                                "81.4%",
-                                "0.79",
-                                "142"
+                                "**Tazuku**",
+                                "5 puzzles, 4 × 4 to 12 × 12",
+                                "5 of 5",
+                                "0.4 to 18 ms"
                             ],
                             "highlight": false
                         },
                         {
                             "cells": [
-                                "Baseline B",
-                                "86.1%",
-                                "0.84",
-                                "98"
+                                "**Kuromasu**",
+                                "6 puzzles, 4 × 4 to 9 × 9",
+                                "6 of 6",
+                                "0.2 to 1.8 ms"
                             ],
                             "highlight": false
                         },
                         {
                             "cells": [
-                                "**This Work**",
-                                "94.2%",
-                                "0.93",
-                                "47"
+                                "**Sudoku**",
+                                "7 puzzles, 24 to 57 clues",
+                                "6 of 7",
+                                "2 to 9 ms"
                             ],
-                            "highlight": true
+                            "highlight": false
+                        },
+                        {
+                            "cells": [
+                                "**Minesweeper**",
+                                "2,020 boards, up to 20 × 20 with 60 mines",
+                                "2,017 of 2,020",
+                                "5 to 65 ms"
+                            ],
+                            "highlight": false
+                        },
+                        {
+                            "cells": [
+                                "**Wordle**",
+                                "2,570 words",
+                                "72% within six guesses",
+                                "18 ms"
+                            ],
+                            "highlight": false
+                        },
+                        {
+                            "cells": [
+                                "**Nonogram**, paused",
+                                "9 puzzles, 5 × 5 to 15 × 15",
+                                "3 of 9",
+                                "—"
+                            ],
+                            "highlight": false
                         }
                     ]
                 },
                 {
-                    "type": "numbered_list",
-                    "style": "boxed",
-                    "title": "Notable qualitative findings",
-                    "items": [
-                        "The model generalises well to out-of-distribution samples in three of the four tested subdomains.",
-                        "Failure cases are concentrated in examples with ambiguous label boundaries — a known challenge in this task.",
-                        "Inference speed improvements stem primarily from a fused attention kernel, not architectural changes."
-                    ]
+                    "type": "paragraph",
+                    "text": "The six solved Sudokus never needed a guess. In Minesweeper, counting alone was enough for 76% of the 9 × 9 boards with 9 mines, but only 29% of the 20 × 20 boards with 60. On the others, the solver opens cells at random, and hitting a mine doesn't end the game."
+                },
+                {
+                    "type": "paragraph",
+                    "text": "The times are for a Ryzen 5 3600. The Human Benchmark players aren't in the table, because no scores were recorded."
+                },
+                {
+                    "type": "code",
+                    "lang": "Output",
+                    "filename": "python main.py -g wordle -c 1",
+                    "code": "+---+---+---+---+---+\n| S | L |[A]|(T)| E |\n+---+---+---+---+---+\n|(T)| R |[A]| I |[T]|\n+---+---+---+---+---+\n| H | Y |[A]|(T)|[T]|\n+---+---+---+---+---+\n|[A]|[D]|[A]|[P]|[T]|\n+---+---+---+---+---+\nSolved in 4 iterations."
+                },
+                {
+                    "type": "paragraph",
+                    "text": "One game of Wordle, as the program prints it. Square brackets mark a letter in the right place, and round ones a letter that belongs elsewhere."
                 }
             ]
         },
@@ -225,23 +302,23 @@
             "title": "Challenges",
             "blocks": [
                 {
-                    "type": "paragraph",
-                    "text": "Honest reflection on what went wrong, what took longer than expected, and what you would do differently. This section builds credibility — it shows you understand the limitations of your own work."
-                },
-                {
                     "type": "challenges",
                     "items": [
                         {
-                            "title": "Data sparsity in rare categories",
-                            "text": "Describe the problem in one sentence. Then describe how you addressed or worked around it."
+                            "title": "Digit all by itself",
+                            "text": "The Chimp Test shows up to 40 numbers at once. Instead of full text recognition, the player checks up to nine pixels per digit, each chosen so that the first one that is lit gives the digit away."
                         },
                         {
-                            "title": "Training instability at higher learning rates",
-                            "text": "Describe the problem and the mitigation strategy — e.g. gradient clipping, learning rate warmup, layer-wise decay."
+                            "title": "Yellow card",
+                            "text": "A yellow letter in Wordle is in the word, but not in that place. The solver only uses the first half of that clue, so in 22% of the games it repeats a guess forever. In a test that used both halves, it solved all 2,570 words, 98.8% of them within six guesses."
                         },
                         {
-                            "title": "Deployment latency under concurrent load",
-                            "text": "Describe any infrastructure or batching strategies you used to resolve the issue in production."
+                            "title": "Mine, all mine",
+                            "text": "If all the neighbours of a mine are mines too, no number ever points to it, and the solver keeps looking. That happened on 3 of the 2,020 boards."
+                        },
+                        {
+                            "title": "Second-guessing",
+                            "text": "The one unsolved Sudoku is also the only one that needs guesses. After the first two, the solver keeps guessing at a cell that is already filled, and never finishes."
                         }
                     ]
                 }
@@ -252,17 +329,15 @@
             "title": "What's Next",
             "blocks": [
                 {
-                    "type": "paragraph",
-                    "text": "Describe planned extensions, open questions, or directions you'd pursue given more time or resources."
-                },
-                {
                     "type": "numbered_list",
                     "style": "next",
                     "items": [
-                        "Extend the dataset to cover additional domains or languages.",
-                        "Explore more efficient architectures (e.g. sparse attention, quantisation) to further reduce inference latency.",
-                        "Conduct a formal user study to validate the system in a real-world deployment context.",
-                        "Write up findings for submission to [Target Venue]."
+                        "Fix the three endless loops above, in Wordle, Minesweeper and Sudoku.",
+                        "Finish what is in progress: Numberlink, Letter Boxed, Sequence Memory, and a Snake solver without training.",
+                        "Return to Nonogram and Mastermind.",
+                        "Start on 2048, Slitherlink and Visual Memory.",
+                        "Use computer vision to read puzzles straight from other apps, and solve them there without help.",
+                        "Build a website to play the puzzles and watch the algorithms at work."
                     ]
                 }
             ]
