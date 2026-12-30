@@ -136,7 +136,7 @@
                 },
                 {
                     "type": "image",
-                    "src": "",
+                    "src": "../img/armms/workflow.png",
                     "alt": "Three-panel image showing two repeat upright setups of a healthy volunteer with ArUco markers attached, and an overlay comparing the two positions.",
                     "label": "Fig. 1",
                     "caption": "The measurement algorithm applied to repeat upright set-ups for a healthy volunteer. Left: first set-up. Centre: second set-up. Right: both set-ups overlaid. ArUco markers are visible as square fiducials on the participant."
@@ -262,7 +262,7 @@
                 },
                 {
                     "type": "image",
-                    "src": "",
+                    "src": "../img/armms/validation-accuracy-subm-m0.png",
                     "alt": "Box plot of measurement accuracy validation results, grouped by known ground-truth marker separation distance, comparing all four camera/distance setups.",
                     "label": "Fig. 2",
                     "caption": "Measurement accuracy validation results across all four camera setups (SVS-VISTEK 2 m, SVS-VISTEK 3 m, Sony 2 m, Sony 3 m), grouped by ground-truth distance. All setups achieve sub-millimetre mean error."

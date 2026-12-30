@@ -174,7 +174,7 @@
 <div class="proj-step"><div class="proj-step-num">5</div><div class="proj-step-body"><strong>Precision Validation via Vector Closure</strong><p>For three images of the same setup (timepoints i, j, k), the displacement vector Dik should equal Dij + Djk. The residual |Dij + Djk − Dik| across all marker combinations quantifies the measurement consistency (precision) without requiring a separate ground truth measurement device.</p></div></div>
 </div>
 <div class="proj-image">
-  <div class="proj-figure-placeholder"><div class="proj-figure-icon"><span></span><span></span><span></span><span></span></div><p class="proj-figure-caption-text">Three-panel image showing two repeat upright setups of a healthy volunteer with ArUco markers attached, and an overlay comparing the two positions.</p></div>
+  <img src="../img/armms/workflow.png" alt="Three-panel image showing two repeat upright setups of a healthy volunteer with ArUco markers attached, and an overlay comparing the two positions.">
   <p class="proj-image-caption"><strong>Fig. 1</strong> — The measurement algorithm applied to repeat upright set-ups for a healthy volunteer. Left: first set-up. Centre: second set-up. Right: both set-ups overlaid. ArUco markers are visible as square fiducials on the participant.</p>
 </div>
         </div>
@@ -255,7 +255,7 @@ def displacement_mm(v_i, v_j, marker_size_cm=3.0):
 <li>Precision mean error of 0.00823 cm and SD of 0.0110 cm confirm that repeated measurements of the same physical position are highly consistent.</li>
 </ol>
 <div class="proj-image">
-  <div class="proj-figure-placeholder"><div class="proj-figure-icon"><span></span><span></span><span></span><span></span></div><p class="proj-figure-caption-text">Box plot of measurement accuracy validation results, grouped by known ground-truth marker separation distance, comparing all four camera/distance setups.</p></div>
+  <img src="../img/armms/validation-accuracy-subm-m0.png" alt="Box plot of measurement accuracy validation results, grouped by known ground-truth marker separation distance, comparing all four camera/distance setups.">
   <p class="proj-image-caption"><strong>Fig. 2</strong> — Measurement accuracy validation results across all four camera setups (SVS-VISTEK 2 m, SVS-VISTEK 3 m, Sony 2 m, Sony 3 m), grouped by ground-truth distance. All setups achieve sub-millimetre mean error.</p>
 </div>
         </div>
